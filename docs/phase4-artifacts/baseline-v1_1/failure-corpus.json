@@ -1,0 +1,560 @@
+[
+  {
+    "corpusId": "v11-srv-laravel",
+    "url": "https://laravel.com/",
+    "bucket": "server_rendered_apps",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "honestly_detected_wall",
+      "acquired": false,
+      "botChallenge": true
+    }
+  },
+  {
+    "corpusId": "v11-ng-material",
+    "url": "https://material.angular.io/",
+    "bucket": "angular",
+    "h2h": "firecrawl_win",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-wc-webcomponents",
+    "url": "https://www.webcomponents.org/",
+    "bucket": "web_components",
+    "h2h": "firecrawl_win",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "empty_content",
+      "errorMessageRedacted": "No content extracted",
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-inf-quotes-scroll",
+    "url": "https://quotes.toscrape.com/scroll",
+    "bucket": "infinite_scroll",
+    "h2h": "firecrawl_win",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-json-httpbingo",
+    "url": "https://httpbingo.org/json",
+    "bucket": "json_xml_text",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-json-jsonplaceholder",
+    "url": "https://jsonplaceholder.typicode.com/posts",
+    "bucket": "json_xml_text",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-json-restcountries",
+    "url": "https://restcountries.com/v3.1/all?fields=name,capital",
+    "bucket": "json_xml_text",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-json-github-api",
+    "url": "https://api.github.com/repos/firecrawl/firecrawl",
+    "bucket": "json_xml_text",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-xml-httpbingo",
+    "url": "https://httpbingo.org/xml",
+    "bucket": "json_xml_text",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-text-httpbingo",
+    "url": "https://httpbingo.org/robots.txt",
+    "bucket": "json_xml_text",
+    "h2h": "both_fail",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-red-2hop",
+    "url": "https://httpbingo.org/redirect/2",
+    "bucket": "redirects_canonical",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-red-abs3",
+    "url": "https://httpbingo.org/absolute-redirect/3",
+    "bucket": "redirects_canonical",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-red-to",
+    "url": "https://httpbingo.org/redirect-to?url=https%3A%2F%2Fexample.com%2F&status_code=302",
+    "bucket": "redirects_canonical",
+    "h2h": "both_fail",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-red-httpbin-abs",
+    "url": "https://httpbingo.org/relative-redirect/2",
+    "bucket": "redirects_canonical",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-pdf-africau",
+    "url": "https://africau.edu/images/default/sample.pdf",
+    "bucket": "pdf",
+    "h2h": "both_fail",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "content_type_mismatch",
+      "errorMessageRedacted": "PDF URL served an HTML page (likely soft-404/redirect), not a pdf.",
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "firecrawl_200",
+      "errorMessageRedacted": "Not Found",
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-xlsx-filesamples",
+    "url": "https://filesamples.com/samples/document/xlsx/sample3.xlsx",
+    "bucket": "xlsx_csv",
+    "h2h": "firecrawl_win",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-rl-crates",
+    "url": "https://crates.io/crates/serde",
+    "bucket": "rate_limited_public",
+    "h2h": "firecrawl_win",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "empty_content",
+      "errorMessageRedacted": "No content extracted",
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-min-status200",
+    "url": "https://httpbingo.org/status/200",
+    "bucket": "minimal_empty",
+    "h2h": "both_fail",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "empty_content",
+      "errorMessageRedacted": "No content extracted",
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "firecrawl_500",
+      "errorMessageRedacted": "All scraping engines failed to retrieve content from this URL. Engines tried: [fire-engine;chrome-cdp, fire-engine(retry);chrome-cdp, fire-engine;tlsclient, fetch]. This usually happens when: (1) The URL is invalid or the page doesn't exist (404), (2) The website is blocking automated access, (3) The website is down or unreachable, (4) The page requires authentication. Double check the URL is correct and accessible in a browser. If the issue persists, contact us at help@firecrawl.com with your request ID for investigation.",
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-min-base64",
+    "url": "https://httpbingo.org/base64/SGVsbG8gSGVybWVz",
+    "bucket": "minimal_empty",
+    "h2h": "both_fail",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-min-utf8",
+    "url": "https://httpbingo.org/encoding/utf8",
+    "bucket": "minimal_empty",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-min-uuid",
+    "url": "https://httpbingo.org/uuid",
+    "bucket": "minimal_empty",
+    "h2h": "both_fail",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-min-headers",
+    "url": "https://httpbingo.org/headers",
+    "bucket": "minimal_empty",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-static-kernel",
+    "url": "https://www.kernel.org/",
+    "bucket": "static_html",
+    "h2h": "both_fail",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-srv-express",
+    "url": "https://expressjs.com/",
+    "bucket": "server_rendered_apps",
+    "h2h": "firecrawl_win",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "empty_content",
+      "errorMessageRedacted": "No content extracted",
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-ng-nest",
+    "url": "https://nestjs.com/",
+    "bucket": "angular",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-json-pokeapi",
+    "url": "https://pokeapi.co/api/v2/pokemon/ditto",
+    "bucket": "json_xml_text",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-json-joke",
+    "url": "https://official-joke-api.appspot.com/random_joke",
+    "bucket": "json_xml_text",
+    "h2h": "both_fail",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-xml-w3schools",
+    "url": "https://www.w3schools.com/xml/note.xml",
+    "bucket": "json_xml_text",
+    "h2h": "both_fail",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-red-301",
+    "url": "https://httpbingo.org/status/301",
+    "bucket": "redirects_canonical",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-red-relative",
+    "url": "https://httpbingo.org/relative-redirect/3",
+    "bucket": "redirects_canonical",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-xlsx-filesamples-1",
+    "url": "https://filesamples.com/samples/document/xlsx/sample1.xlsx",
+    "bucket": "xlsx_csv",
+    "h2h": "firecrawl_win",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-cjk-yahoojp",
+    "url": "https://www.yahoo.co.jp/",
+    "bucket": "multilingual_cjk",
+    "h2h": "firecrawl_win",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "v11-news-techcrunch",
+    "url": "https://techcrunch.com/",
+    "bucket": "news_articles",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "honestly_detected_wall",
+      "acquired": false,
+      "botChallenge": true
+    }
+  },
+  {
+    "corpusId": "v11-rl-gitlab",
+    "url": "https://gitlab.com/explore",
+    "bucket": "rate_limited_public",
+    "h2h": "both_fail",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  }
+]

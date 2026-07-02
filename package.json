@@ -19,6 +19,7 @@
     "h2h": "tsx scripts/h2h-bench.ts",
     "h2h:domain": "tsx scripts/h2h-domain.ts",
     "corpus:health": "tsx scripts/corpus-health.ts",
+    "h2h:matrix": "tsx scripts/h2h-matrix.ts",
     "decodo:check": "tsx scripts/decodo-check.ts",
     "waf:measure": "tsx scripts/waf-measure.ts",
     "adapter": "tsx scripts/adapter-run.ts",

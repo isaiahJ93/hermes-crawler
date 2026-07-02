@@ -1,0 +1,186 @@
+{
+  "byCause": {
+    "extraction_readability": 3,
+    "shadow_dom": 1,
+    "infinite_scroll_interaction": 1,
+    "mime": 3,
+    "redirect_canonical": 1,
+    "genuinely_unavailable": 5,
+    "document_parser": 2,
+    "acquisition_routing": 1,
+    "encoding": 1
+  },
+  "byKind": {
+    "native_non_acquisition": 18
+  },
+  "nativeActionable": 13,
+  "cases": [
+    {
+      "corpusId": "v11-srv-express",
+      "url": "https://expressjs.com/",
+      "bucket": "server_rendered_apps",
+      "kind": "native_non_acquisition",
+      "cause": "acquisition_routing",
+      "nativeErr": "empty_content",
+      "fcAcquired": true,
+      "note": "native=empty_content mode=fetch render=false http=200; fc=acq"
+    },
+    {
+      "corpusId": "v11-xlsx-filesamples",
+      "url": "https://filesamples.com/samples/document/xlsx/sample3.xlsx",
+      "bucket": "xlsx_csv",
+      "kind": "native_non_acquisition",
+      "cause": "document_parser",
+      "fcAcquired": true,
+      "note": "native=no-content mode=none render=false http=200; fc=acq"
+    },
+    {
+      "corpusId": "v11-xlsx-filesamples-1",
+      "url": "https://filesamples.com/samples/document/xlsx/sample1.xlsx",
+      "bucket": "xlsx_csv",
+      "kind": "native_non_acquisition",
+      "cause": "document_parser",
+      "fcAcquired": true,
+      "note": "native=no-content mode=none render=false http=200; fc=acq"
+    },
+    {
+      "corpusId": "v11-cjk-yahoojp",
+      "url": "https://www.yahoo.co.jp/",
+      "bucket": "multilingual_cjk",
+      "kind": "native_non_acquisition",
+      "cause": "encoding",
+      "fcAcquired": true,
+      "note": "native=no-content mode=fetch render=false http=200; fc=acq"
+    },
+    {
+      "corpusId": "v11-ng-material",
+      "url": "https://material.angular.io/",
+      "bucket": "angular",
+      "kind": "native_non_acquisition",
+      "cause": "extraction_readability",
+      "fcAcquired": true,
+      "note": "native=no-content mode=playwright render=true http=200; fc=acq"
+    },
+    {
+      "corpusId": "v11-rl-crates",
+      "url": "https://crates.io/crates/serde",
+      "bucket": "rate_limited_public",
+      "kind": "native_non_acquisition",
+      "cause": "extraction_readability",
+      "nativeErr": "empty_content",
+      "fcAcquired": true,
+      "note": "native=empty_content mode=playwright render=true http=200; fc=acq"
+    },
+    {
+      "corpusId": "v11-min-status200",
+      "url": "https://httpbingo.org/status/200",
+      "bucket": "minimal_empty",
+      "kind": "native_non_acquisition",
+      "cause": "extraction_readability",
+      "nativeErr": "empty_content",
+      "fcAcquired": false,
+      "note": "native=empty_content mode=playwright render=true http=200; fc=fail"
+    },
+    {
+      "corpusId": "v11-pdf-africau",
+      "url": "https://africau.edu/images/default/sample.pdf",
+      "bucket": "pdf",
+      "kind": "native_non_acquisition",
+      "cause": "genuinely_unavailable",
+      "nativeErr": "content_type_mismatch",
+      "fcAcquired": false,
+      "note": "native=content_type_mismatch mode=pdf render=false http=202; fc=fail"
+    },
+    {
+      "corpusId": "v11-min-base64",
+      "url": "https://httpbingo.org/base64/SGVsbG8gSGVybWVz",
+      "bucket": "minimal_empty",
+      "kind": "native_non_acquisition",
+      "cause": "genuinely_unavailable",
+      "fcAcquired": false,
+      "note": "native=no-content mode=playwright render=true http=200; fc=fail"
+    },
+    {
+      "corpusId": "v11-min-uuid",
+      "url": "https://httpbingo.org/uuid",
+      "bucket": "minimal_empty",
+      "kind": "native_non_acquisition",
+      "cause": "genuinely_unavailable",
+      "fcAcquired": false,
+      "note": "native=no-content mode=playwright render=true http=200; fc=fail"
+    },
+    {
+      "corpusId": "v11-static-kernel",
+      "url": "https://www.kernel.org/",
+      "bucket": "static_html",
+      "kind": "native_non_acquisition",
+      "cause": "genuinely_unavailable",
+      "fcAcquired": false,
+      "note": "native=no-content mode=fetch render=false http=200; fc=fail"
+    },
+    {
+      "corpusId": "v11-rl-gitlab",
+      "url": "https://gitlab.com/explore",
+      "bucket": "rate_limited_public",
+      "kind": "native_non_acquisition",
+      "cause": "genuinely_unavailable",
+      "fcAcquired": false,
+      "note": "native=no-content mode=playwright render=true http=200; fc=fail"
+    },
+    {
+      "corpusId": "v11-inf-quotes-scroll",
+      "url": "https://quotes.toscrape.com/scroll",
+      "bucket": "infinite_scroll",
+      "kind": "native_non_acquisition",
+      "cause": "infinite_scroll_interaction",
+      "fcAcquired": true,
+      "note": "native=no-content mode=playwright render=true http=200; fc=acq"
+    },
+    {
+      "corpusId": "v11-text-httpbingo",
+      "url": "https://httpbingo.org/robots.txt",
+      "bucket": "json_xml_text",
+      "kind": "native_non_acquisition",
+      "cause": "mime",
+      "fcAcquired": false,
+      "note": "native=no-content mode=playwright render=true http=200; fc=fail"
+    },
+    {
+      "corpusId": "v11-json-joke",
+      "url": "https://official-joke-api.appspot.com/random_joke",
+      "bucket": "json_xml_text",
+      "kind": "native_non_acquisition",
+      "cause": "mime",
+      "fcAcquired": false,
+      "note": "native=no-content mode=playwright render=true http=200; fc=fail"
+    },
+    {
+      "corpusId": "v11-xml-w3schools",
+      "url": "https://www.w3schools.com/xml/note.xml",
+      "bucket": "json_xml_text",
+      "kind": "native_non_acquisition",
+      "cause": "mime",
+      "fcAcquired": false,
+      "note": "native=no-content mode=playwright render=true http=200; fc=fail"
+    },
+    {
+      "corpusId": "v11-red-to",
+      "url": "https://httpbingo.org/redirect-to?url=https%3A%2F%2Fexample.com%2F&status_code=302",
+      "bucket": "redirects_canonical",
+      "kind": "native_non_acquisition",
+      "cause": "redirect_canonical",
+      "fcAcquired": false,
+      "note": "native=no-content mode=playwright render=true http=200; fc=fail"
+    },
+    {
+      "corpusId": "v11-wc-webcomponents",
+      "url": "https://www.webcomponents.org/",
+      "bucket": "web_components",
+      "kind": "native_non_acquisition",
+      "cause": "shadow_dom",
+      "nativeErr": "empty_content",
+      "fcAcquired": true,
+      "note": "native=empty_content mode=playwright render=true http=200; fc=acq"
+    }
+  ]
+}
