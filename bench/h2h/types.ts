@@ -40,6 +40,10 @@ export interface NormalizedResult {
   estimatedCostUsd: number;
   errorClass?: string; // stable machine class (fetch_timeout, bot_challenge, http_403, …)
   errorMessageRedacted?: string; // human detail — ALWAYS passed through redaction
+  // WS6: native vs approved-fallback separation (Hermes arm only). Never conflated.
+  providerUsed?: "hermes" | "firecrawl"; // who produced the content
+  fallbackAssisted?: boolean; // content came from the approved fallback, not native Hermes
+  fallbackCostUsd?: number; // provider spend for the fallback (separate from native cost)
 }
 
 /** What each provider call must expose for audit, alongside the normalized row. */

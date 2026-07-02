@@ -225,6 +225,12 @@ export async function scrapeUrl(
   l.info("route transition: fallback acquired content", { costUsd: fb.provenance?.costUsd, fromCache: fb.provenance?.reason === "cache_hit", confidence: fb.provenance?.extractionConfidence });
   const md = fb.markdown ?? "";
   const text = fb.text ?? "";
+  // The fallback obtained a REAL page — do not let the native wall's status/
+  // challenge flag leak into the successful result. botChallenge is dropped
+  // (content is real, not a shell) and httpStatus reflects a successful
+  // acquisition; the native wall's status is preserved under provenance.fallback
+  // + escalationReason so the audit still shows what native saw.
+  const { botChallenge: _nativeChallenge, ...nativeMetaNoChallenge } = native.metadata as Record<string, unknown>;
   return {
     ...native,
     cleanedMarkdown: md,
@@ -233,11 +239,13 @@ export async function scrapeUrl(
     extractionMethod: "firecrawl",
     status: "success",
     error: undefined,
-    metadata: { ...native.metadata, providerUsed: "firecrawl", fallbackUsed: true, nativeWall: true },
+    metadata: { ...nativeMetaNoChallenge, providerUsed: "firecrawl", fallbackUsed: true, nativeWall: true },
     provenance: {
       ...native.provenance,
       providerUsed: "firecrawl",
+      httpStatus: 200, // fallback acquired a real page; native wall status is under .fallback
       fallback: fb.provenance,
+      escalationReason: `${native.provenance.escalationReason ?? "wall"}; fallback_acquired(native_http=${native.provenance.httpStatus ?? "?"})`,
       finalUrl: fb.provenance?.finalUrl ?? native.provenance.finalUrl,
     },
   };

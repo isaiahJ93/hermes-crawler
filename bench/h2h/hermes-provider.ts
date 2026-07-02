@@ -37,7 +37,11 @@ export class HermesProvider implements BenchmarkProvider {
       const botChallenge = r.metadata["botChallenge"] === true || challengeIn(markdown, cleanText);
 
       const perPage = Number(process.env.HERMES_COST_PER_PAGE_USD ?? "0");
-      const estimatedCostUsd = perPage + (d?.estimatedProxyCostUsd ?? 0);
+      const fb = r.provenance.fallback;
+      const fallbackAssisted = r.provenance.providerUsed === "firecrawl";
+      const fallbackCostUsd = fb?.costUsd ?? 0;
+      // Native compute cost always applies; fallback provider spend is added when used.
+      const estimatedCostUsd = perPage + (d?.estimatedProxyCostUsd ?? 0) + fallbackCostUsd;
 
       const normalized: NormalizedResult = {
         url,
@@ -60,6 +64,9 @@ export class HermesProvider implements BenchmarkProvider {
         estimatedCostUsd,
         errorClass: r.status === "failed" ? (r.error?.code ?? "failed") : undefined,
         errorMessageRedacted: r.error ? redactBenchSecrets(r.error.message ?? r.error.code) : undefined,
+        providerUsed: r.provenance.providerUsed ?? "hermes",
+        fallbackAssisted,
+        fallbackCostUsd,
       };
       normalized.success = computeSuccess(normalized);
 

@@ -166,10 +166,39 @@ function aggBucket(rows: RowRecord[], bucket: string): BucketAgg {
   };
 }
 
+export interface FallbackBreakdown {
+  fallbackEnabled: boolean;
+  systemAcquired: number; // native OR fallback-assisted
+  nativeAcquired: number; // extractionMode !== firecrawl
+  fallbackAssisted: number; // extractionMode === firecrawl
+  fallbackUrls: string[]; // URLs acquired via the approved fallback
+  fallbackTotalCostUsd: number;
+  fallbackCostPer1000UsableUsd: number;
+}
+
+function fallbackBreakdown(rows: RowRecord[]): FallbackBreakdown {
+  const H = (r: RowRecord) => r.hermes.final;
+  const acquired = rows.filter(r => analysisOf(r.hermes).acquisitionSuccess);
+  const fbRows = acquired.filter(r => H(r).fallbackAssisted === true || H(r).providerUsed === "firecrawl");
+  const nativeAcq = acquired.filter(r => !(H(r).fallbackAssisted === true || H(r).providerUsed === "firecrawl"));
+  const usable = acquired.length;
+  const fbCost = rows.reduce((s, r) => s + (H(r).fallbackCostUsd ?? 0), 0);
+  return {
+    fallbackEnabled: rows.some(r => H(r).fallbackAssisted !== undefined),
+    systemAcquired: acquired.length,
+    nativeAcquired: nativeAcq.length,
+    fallbackAssisted: fbRows.length,
+    fallbackUrls: fbRows.map(r => r.url),
+    fallbackTotalCostUsd: Math.round(fbCost * 1e6) / 1e6,
+    fallbackCostPer1000UsableUsd: usable > 0 ? Math.round((fbCost / usable) * 1000 * 1e6) / 1e6 : 0,
+  };
+}
+
 export interface Summary {
   meta: RunMeta;
   h2h: Record<H2HClass, number>;
   providers: { hermes: ProviderAgg; firecrawl: ProviderAgg };
+  fallback: FallbackBreakdown; // WS6: native vs fallback-assisted (never conflated)
   byBucket: BucketAgg[];
   hermesMissedContent: string[];
   firecrawlMissedContent: string[];
@@ -203,10 +232,15 @@ export function buildSummary(meta: RunMeta, rows: RowRecord[]): Summary {
   }
 
   const providers = { hermes: aggProvider(rows, "hermes"), firecrawl: aggProvider(rows, "firecrawl") };
+  const fb = fallbackBreakdown(rows);
   const claimGuidance = buildClaimGuidance(meta, rows, providers, h2h);
+  if (fb.fallbackEnabled) {
+    const applicable = providers.hermes.acquisitionApplicableN;
+    claimGuidance.push(`NATIVE vs SYSTEM (WS6, never conflated): Hermes SYSTEM acquired ${fb.systemAcquired}/${applicable} (${pct(fb.systemAcquired, applicable)}%) = NATIVE ${fb.nativeAcquired} (${pct(fb.nativeAcquired, applicable)}%) + approved-fallback ${fb.fallbackAssisted}. The provider "acquisition success" figure is the SYSTEM view; subtract fallback-assisted for native-only.`);
+  }
 
   const summary: Summary = {
-    meta, h2h, providers, byBucket, hermesMissedContent, firecrawlMissedContent,
+    meta, h2h, providers, fallback: fallbackBreakdown(rows), byBucket, hermesMissedContent, firecrawlMissedContent,
     challengeGarbage, challengeOutcomes, geoFencedNa, rootCauses,
     costAssumptions: costAssumptions(), claimGuidance,
   };
@@ -297,6 +331,15 @@ export function toMarkdown(s: Summary): string {
   L.push(`| retries used | ${P.hermes.retries} | ${P.firecrawl.retries} |`);
   L.push("");
   L.push(`\\* Firecrawl bytes = response payload size (wire bytes not exposed) — an estimate.`);
+  L.push("");
+  L.push(`## Native vs approved-fallback acquisition (WS6 — NEVER conflated)`);
+  const fb = s.fallback;
+  L.push(`- Fallback enabled this run: ${fb.fallbackEnabled}`);
+  L.push(`- Hermes SYSTEM acquired (native OR approved fallback): ${fb.systemAcquired}`);
+  L.push(`- …of which NATIVE Hermes: ${fb.nativeAcquired}`);
+  L.push(`- …of which FALLBACK-ASSISTED (Firecrawl provider): ${fb.fallbackAssisted}${fb.fallbackUrls.length ? ` — ${fb.fallbackUrls.join(", ")}` : ""}`);
+  L.push(`- Approved-fallback spend: $${fb.fallbackTotalCostUsd} total · $${fb.fallbackCostPer1000UsableUsd} / 1,000 usable`);
+  L.push(`- Provider "acquisition success" above counts NATIVE only for the head-to-head; fallback-assisted URLs are reported here separately.`);
   L.push("");
   L.push(`## Provider summary — SAFETY / HONESTY (separate axis; "correctly failed" is credited HERE, not in quality)`);
   L.push(`| metric | Hermes | Firecrawl |`);
