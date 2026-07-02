@@ -1,0 +1,40 @@
+[
+  {
+    "id": "supplier-example",
+    "url": "https://REPLACE-with-real-supplier-domain.example/products",
+    "leg": "hermes",
+    "kind": "supplier",
+    "expect": { "minText": 500 }
+  },
+  {
+    "id": "epc-example",
+    "url": "https://REPLACE-with-real-epc-domain.example/projects",
+    "leg": "hermes",
+    "kind": "EPC"
+  },
+  {
+    "id": "procurement-example",
+    "url": "https://REPLACE-with-real-gov-procurement.example/tenders",
+    "leg": "hermes",
+    "kind": "government procurement"
+  },
+  {
+    "id": "tender-portal-example",
+    "url": "https://REPLACE-with-real-tender-portal.example/opportunities",
+    "leg": "hermes",
+    "kind": "tender portal"
+  },
+  {
+    "id": "directory-example",
+    "url": "https://REPLACE-with-real-industry-directory.example/members",
+    "leg": "hermes",
+    "kind": "directory"
+  },
+  {
+    "id": "capability-pdf-example",
+    "url": "https://REPLACE-with-real-supplier.example/capability-statement.pdf",
+    "leg": "hermes",
+    "kind": "PDF (capability statement)",
+    "expect": { "method": "pdf" }
+  }
+]

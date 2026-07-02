@@ -1,0 +1,94 @@
+name: hermes-crawler
+
+# Stack: crawler API + worker + Playwright render + Redis + Postgres.
+# Redis = queue/locks/cache/rate-limiting (NOT authoritative). Postgres = system
+# of record for crawl history / content hashes / change events. RabbitMQ + FDB
+# from Firecrawl's NuQ are intentionally absent (ARCHITECTURE_MAP.md §6).
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: redis-server --save "" --appendonly no
+    networks: [hermes]
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hermes}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hermes}
+      POSTGRES_DB: ${POSTGRES_DB:-hermes_crawler}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hermes} -d ${POSTGRES_DB:-hermes_crawler}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - crawler-pg:/var/lib/postgresql/data
+    networks: [hermes]
+
+  render:
+    build:
+      context: .
+      dockerfile: render-service/Dockerfile
+    environment:
+      RENDER_PORT: 3000
+      BLOCK_MEDIA: ${BLOCK_MEDIA:-true}
+      MAX_CONCURRENT_PAGES: ${MAX_CONCURRENT_PAGES:-5}
+      ALLOW_LOCAL_ADDRESSES: ${ALLOW_LOCAL_ADDRESSES:-false}
+      PROXY_SERVER: ${PROXY_SERVER:-}
+      PROXY_USERNAME: ${PROXY_USERNAME:-}
+      PROXY_PASSWORD: ${PROXY_PASSWORD:-}
+    networks: [hermes]
+    cpus: 2.0
+    mem_limit: 4g
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["npx", "tsx", "src/api/server.ts"]
+    environment:
+      PORT: 3010
+      HOST: 0.0.0.0
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgres://${POSTGRES_USER:-hermes}:${POSTGRES_PASSWORD:-hermes}@postgres:5432/${POSTGRES_DB:-hermes_crawler}
+      RENDER_SERVICE_URL: http://render:3000
+      STORAGE_DIR: /data
+      ALLOW_LOCAL_ADDRESSES: ${ALLOW_LOCAL_ADDRESSES:-false}
+    depends_on:
+      redis: { condition: service_started }
+      render: { condition: service_started }
+      postgres: { condition: service_healthy }
+    ports:
+      - "${PORT:-3010}:3010"
+    volumes:
+      - crawler-data:/data
+    networks: [hermes]
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["npx", "tsx", "src/queue/worker.ts"]
+    environment:
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgres://${POSTGRES_USER:-hermes}:${POSTGRES_PASSWORD:-hermes}@postgres:5432/${POSTGRES_DB:-hermes_crawler}
+      RENDER_SERVICE_URL: http://render:3000
+      STORAGE_DIR: /data
+      MAX_CONCURRENT_PAGES: ${MAX_CONCURRENT_PAGES:-5}
+      ALLOW_LOCAL_ADDRESSES: ${ALLOW_LOCAL_ADDRESSES:-false}
+    depends_on:
+      redis: { condition: service_started }
+      render: { condition: service_started }
+      postgres: { condition: service_healthy }
+    volumes:
+      - crawler-data:/data
+    networks: [hermes]
+
+networks:
+  hermes:
+    driver: bridge
+
+volumes:
+  crawler-data:
+  crawler-pg:

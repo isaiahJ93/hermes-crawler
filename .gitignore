@@ -1,0 +1,13 @@
+node_modules/
+.data/
+.env
+dist/
+*.log
+
+# generated benchmark output + operator-supplied real target list
+bench/results/
+bench/hermes-corpus.json
+
+# Read-only upstream reference clone (80MB) — provenance recorded in
+# ARCHITECTURE_MAP.md and src/vendor/firecrawl/NOTICE, not committed here.
+reference/

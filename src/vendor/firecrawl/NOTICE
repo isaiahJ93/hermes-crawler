@@ -1,0 +1,45 @@
+================================================================================
+VENDORED CODE — ATTRIBUTION & PROVENANCE
+================================================================================
+
+The files in this directory (src/vendor/firecrawl/) are derived from Firecrawl,
+an open-source web scraper, and are licensed under the GNU AFFERO GENERAL PUBLIC
+LICENSE Version 3 (AGPL-3.0). See ./LICENSE for the full text.
+
+  Upstream project : Firecrawl
+  Upstream source  : https://github.com/firecrawl/firecrawl
+  Lifted at commit : 183d75057529fca1632dc3b507260be1d4bc3de8
+                     (2026-06-30, "Merge pull request #3928 ...")
+  Lifted by        : Vaultry — Hermes Crawler (Phase 1)
+
+--------------------------------------------------------------------------------
+LICENSING NOTE (read before redistribution / network exposure)
+--------------------------------------------------------------------------------
+The Firecrawl repository's root LICENSE is AGPL-3.0. Some package.json files in
+the upstream monorepo (apps/api, apps/playwright-service-ts) carry a boilerplate
+`"license": "ISC"` field with NO accompanying LICENSE file and NO SPDX headers.
+That field is unreliable. We therefore treat ALL code lifted from apps/api and
+apps/playwright-service-ts as AGPL-3.0 and isolate it here so the obligation is
+scoped, not spread across the wider Hermes codebase.
+
+This service is currently INTERNAL-USE ONLY. If it is ever made network-accessible
+to external users, AGPL-3.0 §13 (remote network interaction) requires offering the
+corresponding source of this AGPL portion to those users. (Not legal advice.)
+
+--------------------------------------------------------------------------------
+PER-FILE ORIGIN  (adapted = JS/deterministic path kept; Rust addon, `Meta`,
+                  cloud cache, billing, and telemetry coupling removed)
+--------------------------------------------------------------------------------
+  secure-dispatcher.ts   <- apps/api/src/scraper/scrapeURL/engines/utils/safeFetch.ts
+  decode-html-buffer.ts  <- apps/api/src/scraper/scrapeURL/engines/fetch/index.ts (decodeHtmlBuffer)
+  html-cleanup.ts        <- apps/api/src/scraper/scrapeURL/lib/removeUnwantedElements.ts (cheerio fallback path)
+  extract-metadata.ts    <- apps/api/src/scraper/scrapeURL/lib/extractMetadata.ts (cheerio fallback path)
+  extract-links.ts       <- apps/api/src/scraper/scrapeURL/lib/extractLinks.ts (cheerio fallback path)
+  html-to-markdown.ts    <- apps/api/src/lib/html-to-markdown.ts (Turndown fallback path + JS post-process)
+
+Non-vendored (first-party) code lives under src/ outside this directory and is
+NOT AGPL-derived: the orchestrator, quality gate, queue/worker, HTTP API,
+output mapper, SSRF pre-check, and the render service under render-service/
+(the render service re-implements the upstream playwright-service behaviour and
+is documented as such in its own header).
+================================================================================
