@@ -1,0 +1,390 @@
+[
+  {
+    "corpusId": "static-gnu",
+    "url": "https://www.gnu.org/philosophy/free-sw.en.html",
+    "bucket": "static_html",
+    "h2h": "firecrawl_win",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "fetch_and_render_failed",
+      "errorMessageRedacted": "fetch(fetch_failed) then render(page.goto: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://www.gnu.org/philosophy/free-sw.en.html\", waiting until \"load\"\u001b[22m\n)",
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "static-neverssl",
+    "url": "http://neverssl.com/",
+    "bucket": "static_html",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "firecrawl_408",
+      "errorMessageRedacted": "The scrape operation timed out before completing. This happens when a page takes too long to load, render, or process. Possible causes: (1) The website is slow or unresponsive, (2) The page has heavy JavaScript that takes time to execute, (3) The page is very large or has many resources to load, (4) Network latency is high. To fix this, try increasing the timeout parameter in your scrape request, or if using actions, ensure your selectors are correct and the page is ready before actions are executed.",
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "jsshell-scrapingclub",
+    "url": "https://scrapingclub.com/exercise/list_infinite_scroll/",
+    "bucket": "js_shell_render",
+    "h2h": "both_fail",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "firecrawl_200",
+      "errorMessageRedacted": "Not Found",
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "jsshell-spa-sample",
+    "url": "https://httpbingo.org/delay/2",
+    "bucket": "js_shell_render",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "gulf-adgpg-human",
+    "url": "https://www.adgpg.gov.ae/en/For-Suppliers/Public-Tenders",
+    "bucket": "gulf_tender_supplier",
+    "h2h": "both_fail",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "firecrawl_200",
+      "errorMessageRedacted": "Not Found",
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "pdf-w3-dummy",
+    "url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+    "bucket": "pdf",
+    "h2h": "both_fail",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "pdf-un-report",
+    "url": "https://www.un.org/en/development/desa/population/migration/publications/populationfacts/docs/MigrationStock2019_PopFacts_2019-04.pdf",
+    "bucket": "pdf",
+    "h2h": "both_fail",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "document_http_error",
+      "errorMessageRedacted": "PDF URL returned HTTP 404 (dead/moved link); not a document.",
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "firecrawl_200",
+      "errorMessageRedacted": "Not Found",
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "pdf-capability-nasa",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/01/nasa-fy23-agency-financial-report.pdf",
+    "bucket": "pdf",
+    "h2h": "both_fail",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "empty_document",
+      "errorMessageRedacted": "PDF URL returned an empty/near-empty body.",
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "firecrawl_200",
+      "errorMessageRedacted": "Not Found",
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "pdf-arabic",
+    "url": "https://www.moj.gov.sa/ar/Documents/booklet.pdf",
+    "bucket": "pdf",
+    "h2h": "firecrawl_win",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "content_type_mismatch",
+      "errorMessageRedacted": "PDF URL served an HTML page (likely soft-404/redirect), not a pdf.",
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "docx-file-examples",
+    "url": "https://file-examples.com/storage/fe0e2d5a2f66b0d3d7e2c1a/2017/02/file-sample_100kB.docx",
+    "bucket": "docx",
+    "h2h": "both_fail",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "document_http_error",
+      "errorMessageRedacted": "DOCX URL returned HTTP 404 (dead/moved link); not a document.",
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "firecrawl_200",
+      "errorMessageRedacted": "Not Found",
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "malformed-encoding",
+    "url": "https://httpbingo.org/encoding/utf8",
+    "bucket": "malformed_noisy",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "redir-2hop",
+    "url": "https://httpbingo.org/redirect/2",
+    "bucket": "redirect_canonical",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "redir-absolute",
+    "url": "https://httpbingo.org/absolute-redirect/3",
+    "bucket": "redirect_canonical",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "redir-httpbin-to",
+    "url": "https://httpbingo.org/redirect-to?url=https%3A%2F%2Fexample.com%2F&status_code=302",
+    "bucket": "redirect_canonical",
+    "h2h": "both_fail",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "ml-uae-gov-ar",
+    "url": "https://u.ae/ar-ae",
+    "bucket": "multilingual_arabic",
+    "h2h": "both_fail",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "firecrawl_200",
+      "errorMessageRedacted": "Not Found",
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "ml-chinese-wiki",
+    "url": "https://zh.wikipedia.org/wiki/%E7%B6%B2%E9%A0%81%E6%93%B7%E5%8F%96",
+    "bucket": "multilingual_arabic",
+    "h2h": "both_fail",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "firecrawl_200",
+      "errorMessageRedacted": "Not Found",
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "rand-httpbin-status",
+    "url": "https://httpbingo.org/status/200",
+    "bucket": "random_web",
+    "h2h": "both_fail",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "empty_content",
+      "errorMessageRedacted": "No content extracted",
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "firecrawl_500",
+      "errorMessageRedacted": "All scraping engines failed to retrieve content from this URL. Engines tried: [fire-engine;chrome-cdp, fire-engine(retry);chrome-cdp, fire-engine;tlsclient, fetch]. This usually happens when: (1) The URL is invalid or the page doesn't exist (404), (2) The website is blocking automated access, (3) The website is down or unreachable, (4) The page requires authentication. Double check the URL is correct and accessible in a browser. If the issue persists, contact us at help@firecrawl.com with your request ID for investigation.",
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "rand-httpbin-json",
+    "url": "https://httpbingo.org/json",
+    "bucket": "random_web",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "rand-archive",
+    "url": "https://archive.org/",
+    "bucket": "random_web",
+    "h2h": "firecrawl_win",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "empty_content",
+      "errorMessageRedacted": "No content extracted",
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "rand-imdb",
+    "url": "https://www.imdb.com/chart/top/",
+    "bucket": "random_web",
+    "h2h": "firecrawl_win",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "empty_content",
+      "errorMessageRedacted": "No content extracted",
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "rand-craigslist",
+    "url": "https://sfbay.craigslist.org/",
+    "bucket": "random_web",
+    "h2h": "hermes_win",
+    "hermes": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "errorClass": "firecrawl_403",
+      "errorMessageRedacted": "We apologize for the inconvenience but we do not support this site. If you are part of an enterprise and want to have a further conversation about this, please fill out our intake form here: https://fk4bvu0n5qp.typeform.com/to/Ej6oydlg",
+      "botChallenge": false
+    }
+  },
+  {
+    "corpusId": "rand-ebay-search",
+    "url": "https://www.ebay.com/sch/i.html?_nkw=laptop",
+    "bucket": "random_web",
+    "h2h": "firecrawl_win",
+    "hermes": {
+      "behaviour": "hard_failure_unknown",
+      "acquired": false,
+      "botChallenge": false
+    },
+    "firecrawl": {
+      "behaviour": "acquired_real_content",
+      "acquired": true,
+      "botChallenge": false
+    }
+  }
+]

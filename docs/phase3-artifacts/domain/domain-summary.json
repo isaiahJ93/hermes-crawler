@@ -1,0 +1,107 @@
+{
+  "startedAt": "2026-07-02T22:19:07.520Z",
+  "crawlerFingerprint": "git:3cee9444f3210e5fe48815a454698a9aa24777c6",
+  "scores": [
+    {
+      "id": "adgpg-api",
+      "adapter": "abudhabi_adgpg",
+      "status": "ready",
+      "recordCount": 116,
+      "expectedMinRecords": 80,
+      "rowRecall": 1,
+      "fieldRecall": {
+        "referenceNumber": 1,
+        "title": 1,
+        "buyer": 1,
+        "closingDate": 1,
+        "detailUrl": 1
+      },
+      "fieldRecallAvg": 1,
+      "paginationComplete": true,
+      "paginationState": "api_offset_limit fetched=6/6 more=false cappedByProveFirst=false stop=exhausted",
+      "provenanceComplete": 1,
+      "isoDateRate": 1,
+      "wallClass": "open",
+      "accessPath": "{\"tender\":\"api\"}",
+      "warnings": [
+        "TenderCount=116 collected=116 countStable=true complete=true"
+      ],
+      "firecrawlContext": {
+        "acquired": false,
+        "botChallenge": false,
+        "referencesFoundInRawText": 0,
+        "referencesTotal": 116,
+        "note": "Firecrawl returns raw page content, not structured records; ref-in-text count shows how much structured signal survives as plain text."
+      }
+    },
+    {
+      "id": "bahrain-public",
+      "adapter": "bahrain_tenderboard",
+      "status": "ready",
+      "recordCount": 30,
+      "expectedMinRecords": 20,
+      "rowRecall": 1,
+      "fieldRecall": {
+        "referenceNumber": 1,
+        "title": 1,
+        "buyer": 1,
+        "closingDate": 1,
+        "detailUrl": 1
+      },
+      "fieldRecallAvg": 1,
+      "paginationComplete": false,
+      "paginationState": "jpages_click fetched=3/46 more=true cappedByProveFirst=true stop=prove_first_cap",
+      "provenanceComplete": 1,
+      "isoDateRate": 1,
+      "wallClass": "open",
+      "accessPath": "{\"tender\":\"render\",\"award\":\"fetch\"}",
+      "warnings": [],
+      "firecrawlContext": {
+        "acquired": true,
+        "botChallenge": false,
+        "referencesFoundInRawText": 0,
+        "referencesTotal": 30,
+        "note": "Firecrawl returns raw page content, not structured records; ref-in-text count shows how much structured signal survives as plain text."
+      }
+    },
+    {
+      "id": "bahrain-awarded-docs",
+      "adapter": "bahrain_tenderboard",
+      "status": "ready",
+      "recordCount": 124,
+      "rowRecall": 1,
+      "fieldRecall": {
+        "title": 1
+      },
+      "fieldRecallAvg": 1,
+      "paginationComplete": false,
+      "paginationState": "jpages_click fetched=3/46 more=true cappedByProveFirst=true stop=prove_first_cap",
+      "documentLinkRecall": 1,
+      "provenanceComplete": 1,
+      "wallClass": "open",
+      "accessPath": "{\"tender\":\"render\",\"award\":\"fetch\"}",
+      "warnings": [],
+      "firecrawlContext": {
+        "acquired": true,
+        "botChallenge": false,
+        "referencesFoundInRawText": 0,
+        "referencesTotal": 0,
+        "note": "Firecrawl returns raw page content, not structured records; ref-in-text count shows how much structured signal survives as plain text."
+      }
+    },
+    {
+      "id": "ashghal",
+      "adapter": "",
+      "status": "pending",
+      "recordCount": 0,
+      "rowRecall": 0,
+      "fieldRecall": {},
+      "fieldRecallAvg": 0,
+      "paginationComplete": "n/a",
+      "provenanceComplete": 0,
+      "warnings": [
+        "Ashghal adapter not yet built — reported pending, per spec ('Ashghal when complete')."
+      ]
+    }
+  ]
+}
