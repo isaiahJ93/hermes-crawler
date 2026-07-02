@@ -9,10 +9,12 @@ import { extractPdf } from "./engines/pdf";
 import { extractDocx } from "./engines/docx";
 import { assessHtmlSufficiency, MIN_SUFFICIENT_TEXT } from "./quality";
 import { looksLikeBotChallenge } from "./challenge";
+import { classifyDocumentBytes, verdictToError, type DocKind, type DocSignatureVerdict } from "./docSignature";
 import { extractFromHtml } from "./extract";
 import { contentHash, discoverDocuments } from "./output";
 import { proxyLadder, isBlockSignal, type ProxyTier } from "../proxy/ladder";
 import { decodo } from "../proxy/decodo";
+import { maybeFirecrawlFallback, type HermesChallengeEvidence, type FallbackResult } from "./fallback";
 import type {
   ExtractionMethod,
   PageDiagnostics,
@@ -91,7 +93,7 @@ function attachDiag(result: ScrapeResult, diag: PageDiagnostics): ScrapeResult {
  * ONLY on a block signal). Every failure path is classified; nothing fake-succeeds.
  * Per-page diagnostics (incl. bytesTransferred = the proxy bill) are attached.
  */
-export async function scrapeUrl(
+async function scrapeUrlNative(
   sourceUrl: string,
   options: ScrapeOptions = {},
   log: Logger = rootLogger,
@@ -164,6 +166,81 @@ export async function scrapeUrl(
     });
   }
   return attachDiag(result, diag);
+}
+
+/**
+ * Native Hermes classified this as a high-confidence public wall (a 200/40x
+ * bot-challenge shell with no usable content).
+ */
+function isHighConfidenceWall(r: ScrapeResult): boolean {
+  // A detected bot-challenge (looksLikeBotChallenge is high-precision) on a
+  // non-success result IS the wall signal — the length of the challenge/CAPTCHA
+  // shell text is irrelevant (Imperva's "support id" page is ~218 chars).
+  return r.metadata?.["botChallenge"] === true && r.status !== "success";
+}
+
+/**
+ * Orchestrator entry point. Runs native Hermes (fetch → render → proxy ladder),
+ * then — ONLY when native hit a high-confidence PUBLIC wall AND the approved
+ * fallback is enabled+allowlisted+in-budget — invokes the Firecrawl fallback.
+ * The fallback is owned HERE (never by an adapter), every route transition is
+ * logged, and native vs fallback results are never conflated. Default config
+ * has the fallback disabled, so native-only runs are unaffected.
+ */
+export async function scrapeUrl(
+  sourceUrl: string,
+  options: ScrapeOptions = {},
+  log: Logger = rootLogger,
+): Promise<ScrapeResult> {
+  const native = await scrapeUrlNative(sourceUrl, options, log);
+  if (options.disableFallback || !isHighConfidenceWall(native)) return native;
+
+  const l = log.child({ sourceUrl, route: "fallback" });
+  const evidence: HermesChallengeEvidence = {
+    isChallenge: true,
+    wallClass: "fingerprint_bot",
+    markers: `native_bot_challenge status=${native.provenance.httpStatus ?? "?"} engine=${native.provenance.engine}`,
+    httpStatus: native.provenance.httpStatus,
+  };
+  l.info("route transition: native wall → approved fallback check", { wall: evidence.markers });
+
+  let fb: FallbackResult;
+  try {
+    fb = await maybeFirecrawlFallback(sourceUrl, evidence);
+  } catch (e) {
+    l.warn("fallback attempt errored", { error: e instanceof Error ? e.message : String(e) });
+    return native; // fallback must never break the native result
+  }
+
+  if (!fb.used) {
+    // No silent fallback: record WHY on provenance so the audit shows the decision.
+    l.info("fallback not used", { reason: fb.skippedReason, providerFailed: fb.providerFailed, targetBlocked: fb.targetBlocked });
+    return {
+      ...native,
+      provenance: { ...native.provenance, providerUsed: "hermes", fallback: fb.provenance, escalationReason: `${native.provenance.escalationReason ?? "wall"}; fallback_skipped:${fb.skippedReason}` },
+    };
+  }
+
+  // Fallback obtained content — return it as a DISTINCT, fully-provenanced result.
+  l.info("route transition: fallback acquired content", { costUsd: fb.provenance?.costUsd, fromCache: fb.provenance?.reason === "cache_hit", confidence: fb.provenance?.extractionConfidence });
+  const md = fb.markdown ?? "";
+  const text = fb.text ?? "";
+  return {
+    ...native,
+    cleanedMarkdown: md,
+    cleanedText: text,
+    contentHash: contentHash(md, text),
+    extractionMethod: "firecrawl",
+    status: "success",
+    error: undefined,
+    metadata: { ...native.metadata, providerUsed: "firecrawl", fallbackUsed: true, nativeWall: true },
+    provenance: {
+      ...native.provenance,
+      providerUsed: "firecrawl",
+      fallback: fb.provenance,
+      finalUrl: fb.provenance?.finalUrl ?? native.provenance.finalUrl,
+    },
+  };
 }
 
 /** Set proxy provenance from CONFIG (never the auth URL) for diagnostics. */
@@ -302,7 +379,7 @@ async function attemptScrape(
         captureExit(diag, proxy, rr.html); // render is a separate exit; recapture from its body
         l.info("render escalation fired", { reason: escalateReason });
         return finishHtml(result, url, rr.html, rr.statusCode, rr.contentType ?? raw.contentType, {
-          rendered: true, engine: "playwright", proxyUsed: rr.proxyUsed, escalationReason: escalateReason, finalUrl: raw.finalUrl, stampMs, options, l,
+          rendered: true, engine: "playwright", proxyUsed: rr.proxyUsed, escalationReason: escalateReason, finalUrl: raw.finalUrl, stampMs, options, l, deepText: rr.deepText,
         });
       } catch (e) {
         l.warn("render escalation failed; using fetch html", { reason: escalateReason, error: e instanceof Error ? e.message : String(e) });
@@ -332,6 +409,8 @@ interface FinishHtmlCtx {
   stampMs: number;
   options: ScrapeOptions;
   l: Logger;
+  /** Shadow-DOM-aware rendered text from the render engine (fallback only). */
+  deepText?: string;
 }
 
 async function finishHtml(
@@ -345,6 +424,23 @@ async function finishHtml(
   const baseUrl = ctx.finalUrl ?? url.href;
   const extraction = extractFromHtml(html, baseUrl, ctx.options);
   const rawHtmlPath = await persistRaw(url.href, ".html", html, ctx.stampMs).catch(() => undefined);
+
+  // Shadow-DOM fallback: web-component SPAs (e.g. Lit/Stencil) render into shadow
+  // roots that page.content() does not serialize, so light-DOM extraction is
+  // empty even though the browser shows content. When that happens AND the render
+  // captured shadow-DOM text, use it (as plain text) rather than report empty.
+  let usedShadowText = false;
+  if (
+    extraction.cleanedText.trim().length < MIN_SUFFICIENT_TEXT &&
+    !looksLikeBotChallenge(html) &&
+    ctx.deepText &&
+    ctx.deepText.trim().length >= MIN_SUFFICIENT_TEXT
+  ) {
+    const dt = ctx.deepText.trim();
+    extraction.cleanedText = dt;
+    extraction.cleanedMarkdown = dt;
+    usedShadowText = true;
+  }
 
   const hasContent =
     extraction.cleanedMarkdown.trim().length > 0 || extraction.cleanedText.length > 0;
@@ -406,7 +502,11 @@ async function finishHtml(
     status,
     error: hasContent ? undefined : { code: "empty_content", message: "No content extracted" },
     provenance,
-    metadata: challenged ? { ...extraction.metadata, botChallenge: true } : extraction.metadata,
+    metadata: {
+      ...extraction.metadata,
+      ...(challenged ? { botChallenge: true } : {}),
+      ...(usedShadowText ? { shadowDomTextFallback: true } : {}),
+    },
   };
 }
 
@@ -417,6 +517,13 @@ async function finishDocx(
   stampMs: number,
   l: Logger,
 ): Promise<ScrapeResult> {
+  // Validate the DOCX signature BEFORE the parser: a .docx URL that actually
+  // served a 4xx page, a soft-404 HTML body, or a challenge must be classified
+  // precisely — never handed to mammoth (which would emit a confusing
+  // docx_extraction_failed and could surface HTML as "document text").
+  const sig = classifyDocumentBytes(raw.bytes, "docx", raw.statusCode, raw.contentType);
+  if (sig.kind !== "valid") return finishNonDocument(result, url, raw, stampMs, l, "docx", sig);
+
   const rawHtmlPath = await persistRaw(url.href, ".docx", raw.bytes, stampMs).catch(() => undefined);
   const extraction = await extractDocx(raw.bytes);
   const status: ScrapeStatus = extraction.status === "text_extracted" ? "success" : "failed";
@@ -452,6 +559,47 @@ async function finishDocx(
   };
 }
 
+/**
+ * A .pdf/.docx URL whose bytes are NOT the claimed document (dead link, soft-404
+ * HTML, bot-challenge, or wrong magic). Classify honestly, surface NO document
+ * text, and flag a challenge so downstream treats it as a wall — never success.
+ */
+async function finishNonDocument(
+  result: ScrapeResult,
+  url: URL,
+  raw: RawFetch,
+  stampMs: number,
+  l: Logger,
+  claimed: DocKind,
+  sig: Exclude<DocSignatureVerdict, { kind: "valid" }>,
+): Promise<ScrapeResult> {
+  const err = verdictToError(sig, claimed);
+  l.info("document signature rejected", { claimed, kind: sig.kind, status: raw.statusCode, contentType: raw.contentType, code: err.code });
+  return {
+    ...result,
+    cleanedMarkdown: undefined, // never surface the non-document body as content
+    cleanedText: undefined,
+    extractedLinks: [],
+    discoveredDocuments: [],
+    extractionMethod: claimed,
+    rendered: false,
+    status: "failed",
+    error: { code: err.code, message: err.message },
+    documentStatus: "failed",
+    metadata: { claimedDocumentType: claimed, signatureKind: sig.kind, ...(err.challenge ? { botChallenge: true } : {}) },
+    provenance: {
+      sourceUrl: result.sourceUrl,
+      finalUrl: raw.finalUrl,
+      engine: claimed,
+      httpStatus: raw.statusCode,
+      contentType: raw.contentType,
+      proxyUsed: raw.proxyUsed,
+      rendered: false,
+      fetchedAt: new Date(stampMs).toISOString(),
+    },
+  };
+}
+
 async function finishPdf(
   result: ScrapeResult,
   url: URL,
@@ -459,6 +607,10 @@ async function finishPdf(
   stampMs: number,
   l: Logger,
 ): Promise<ScrapeResult> {
+  // Validate the PDF signature BEFORE the parser (see finishDocx rationale).
+  const sig = classifyDocumentBytes(raw.bytes, "pdf", raw.statusCode, raw.contentType);
+  if (sig.kind !== "valid") return finishNonDocument(result, url, raw, stampMs, l, "pdf", sig);
+
   const rawHtmlPath = await persistRaw(url.href, ".pdf", raw.bytes, stampMs).catch(() => undefined);
   const extraction = await extractPdf(raw.bytes);
 

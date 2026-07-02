@@ -10,6 +10,7 @@ export type ExtractionMethod =
   | "playwright"
   | "pdf"
   | "docx"
+  | "firecrawl" // approved fallback provider (WS6 Stage E) — never a native path
   | "none";
 
 export type FetchMode = "fetch" | "skipped";
@@ -73,6 +74,29 @@ export interface Provenance {
   /** Why we escalated fetch → render (or why we could not). */
   escalationReason?: string;
   fetchedAt: string;
+  /** Who produced the content: "hermes" (native) or "firecrawl" (approved fallback). */
+  providerUsed?: "hermes" | "firecrawl";
+  /** Populated ONLY when the approved Firecrawl fallback ran (never silent). */
+  fallback?: FallbackProvenance;
+}
+
+/**
+ * Full audit for an approved-provider fallback acquisition (WS6 Stage E). Present
+ * only when the orchestrator invoked Firecrawl after native fetch+render failed
+ * on a high-confidence public wall. Never conflated with native Hermes success.
+ */
+export interface FallbackProvenance {
+  provider: "firecrawl";
+  wallClass: string; // e.g. "fingerprint_bot" | "cloudflare" | "imperva"
+  reason: string; // why the fallback fired (fallbackReason)
+  credits?: number;
+  costUsd: number;
+  latencyMs: number;
+  finalUrl?: string;
+  extractionConfidence: number; // 0..1 (usable-content heuristic on the fallback result)
+  rawAuditRef?: string; // pointer to the persisted, redacted raw provider response
+  hermesChallengeEvidence: string; // what native Hermes observed (challenge markers/status)
+  independentlyValidated: boolean; // did we cross-check the content is the real target page
 }
 
 /** A downstream-fetchable document (PDF/DOCX/etc.) discovered on the page. */
@@ -143,6 +167,8 @@ export interface ScrapeOptions {
   waitFor?: number;
   headers?: Record<string, string>;
   skipTlsVerification?: boolean;
+  /** Disable the orchestrator's approved-provider fallback for this scrape. */
+  disableFallback?: boolean;
 }
 
 /** Raw result from a single engine, before extraction/transform. */

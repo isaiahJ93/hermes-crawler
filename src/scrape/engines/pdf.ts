@@ -36,10 +36,22 @@ export async function extractPdf(bytes: Buffer): Promise<PdfExtraction> {
       verbosity: 0,
     }).promise;
   } catch (error) {
-    return {
-      status: "failed",
-      note: `pdfjs load error: ${error instanceof Error ? error.message : String(error)}`,
-    };
+    const name = (error as { name?: string })?.name ?? "";
+    const msg = error instanceof Error ? error.message : String(error);
+    // Password-protected / encrypted PDFs cannot be read without a key — this is
+    // NOT a parser failure; classify for manual review, never fake success.
+    if (name === "PasswordException" || /password/i.test(msg)) {
+      return { status: "manual_review", note: "PDF is encrypted/password-protected; extraction requires a key (not attempted)." };
+    }
+    // Justified fallback: retry once in pdfjs recovery mode (tolerates minor
+    // structural corruption) before giving up. We deliberately do NOT add a
+    // second parser — pdf-parse's bundled pdf.js is non-deterministic on Node 26
+    // (documented); pdfjs-dist recovery IS the fallback of record.
+    try {
+      doc = await getDocument({ data: new Uint8Array(bytes), isEvalSupported: false, useSystemFonts: true, stopAtErrors: false, verbosity: 0 }).promise;
+    } catch (retryError) {
+      return { status: "failed", note: `pdfjs load error: ${msg}${retryError instanceof Error ? ` (recovery retry: ${retryError.message})` : ""}` };
+    }
   }
 
   try {

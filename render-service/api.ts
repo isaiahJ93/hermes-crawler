@@ -180,7 +180,35 @@ app.post("/scrape", async (req: Request, res: Response) => {
         if (action.waitMs && action.waitMs > 0) await page.waitForTimeout(Math.min(action.waitMs, 20000));
       }
       const content = await page.content();
-      res.json({ content, pageStatusCode: status, contentType, bytesTransferred });
+      // Shadow-DOM-aware visible text. page.content() serializes only the LIGHT
+      // DOM, so web-component SPAs (Lit/Stencil/etc., e.g. archive.org's
+      // <app-root>) look empty even after rendering. Walk light DOM + shadow
+      // roots to capture what the browser actually shows. Used downstream ONLY as
+      // a fallback when light-DOM extraction is empty. Ordinary rendering — no
+      // stealth, no fingerprint tricks.
+      // Runs in the browser context; typed as `any` to avoid DOM libs in the
+      // Node tsconfig. Walks light DOM + shadow roots, skipping non-content tags.
+      const deepText = await page
+        .evaluate(() => {
+          const doc: any = (globalThis as any).document;
+          const parts: string[] = [];
+          const skip = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"]);
+          const visit = (node: any) => {
+            if (node.nodeType === 3) {
+              const t = (node.textContent || "").trim();
+              if (t) parts.push(t);
+              return;
+            }
+            if (node.nodeType !== 1) return;
+            if (skip.has(node.tagName)) return;
+            if (node.shadowRoot) node.shadowRoot.childNodes.forEach(visit);
+            node.childNodes.forEach(visit);
+          };
+          if (doc && doc.body) doc.body.childNodes.forEach(visit);
+          return parts.join(" ").replace(/\s+/g, " ").trim();
+        })
+        .catch(() => "");
+      res.json({ content, deepText, pageStatusCode: status, contentType, bytesTransferred });
     } catch (err) {
       const raw = err instanceof Error ? err.message : String(err);
       const pageError = redact(raw, [body.proxy?.username, body.proxy?.password]);

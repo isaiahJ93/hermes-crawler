@@ -9,6 +9,8 @@ export interface RenderResult {
   statusCode: number;
   contentType?: string;
   html: string;
+  /** Shadow-DOM-aware rendered visible text (fallback for web-component SPAs). */
+  deepText?: string;
   proxyUsed: boolean;
   bytesTransferred: number;
 }
@@ -111,6 +113,7 @@ export async function renderFetch(
 
   const json = (await res.json()) as {
     content?: string;
+    deepText?: string;
     pageStatusCode?: number;
     contentType?: string;
     pageError?: string;
@@ -129,6 +132,7 @@ export async function renderFetch(
     statusCode: json.pageStatusCode ?? 200,
     contentType: json.contentType,
     html: json.content,
+    deepText: typeof json.deepText === "string" ? json.deepText : undefined,
     proxyUsed: !!proxy?.server,
     bytesTransferred: json.bytesTransferred ?? 0,
   };
