@@ -30,6 +30,7 @@ export interface RunConfig {
   entries: CorpusEntry[];
   mode: "cold" | "warm";
   phase: string;
+  corpusVersion?: string; // defaults to v1.0.0 CORPUS_VERSION
   runId: string; // caller-supplied (avoids Date.now/random in library code)
   startedAt: string; // ISO, caller-supplied
   politeMs?: number; // delay between URLs (default 1500)
@@ -117,7 +118,7 @@ export async function runBenchmark(cfg: RunConfig, providers?: { hermes: Benchma
     mode: cfg.mode,
     phase: cfg.phase,
     startedAt: cfg.startedAt,
-    corpusVersion: CORPUS_VERSION,
+    corpusVersion: cfg.corpusVersion ?? CORPUS_VERSION,
     corpusSha256: corpusFingerprint(cfg.entries),
     crawlerFingerprint: crawlerFingerprint(),
     urlCount: cfg.entries.length,

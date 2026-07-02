@@ -1,0 +1,138 @@
+{
+  "started": "2026-07-02T22:54:38.870Z",
+  "stats": {
+    "total": 221,
+    "byBucket": {
+      "static_html": 13,
+      "server_rendered_apps": 12,
+      "react_next": 13,
+      "vue_nuxt": 11,
+      "angular": 10,
+      "web_components": 10,
+      "js_shells": 5,
+      "infinite_scroll": 4,
+      "paginated_lists": 8,
+      "tables_directories": 9,
+      "json_xml_text": 13,
+      "redirects_canonical": 9,
+      "pdf": 9,
+      "docx": 4,
+      "xlsx_csv": 6,
+      "multilingual_arabic": 8,
+      "multilingual_cjk": 8,
+      "malformed_noisy": 7,
+      "news_articles": 10,
+      "ecommerce_product": 6,
+      "documentation_sites": 12,
+      "gov_public_sector": 10,
+      "rate_limited_public": 9,
+      "challenge_walls": 9,
+      "minimal_empty": 6
+    },
+    "byCategory": {
+      "random": 217,
+      "gulf": 2,
+      "procurement": 2
+    }
+  },
+  "summary": {
+    "total": 221,
+    "healthy": 207,
+    "wallExpected": 6,
+    "unhealthy": 8,
+    "byVerdict": {
+      "healthy": 207,
+      "error": 2,
+      "dead_4xx": 5,
+      "wall_expected": 6,
+      "dead_5xx": 1
+    },
+    "byBucketHealthy": {
+      "static_html": 12,
+      "server_rendered_apps": 12,
+      "react_next": 13,
+      "vue_nuxt": 10,
+      "angular": 10,
+      "web_components": 10,
+      "js_shells": 5,
+      "infinite_scroll": 4,
+      "paginated_lists": 8,
+      "tables_directories": 9,
+      "json_xml_text": 12,
+      "redirects_canonical": 8,
+      "pdf": 8,
+      "docx": 4,
+      "xlsx_csv": 6,
+      "multilingual_arabic": 7,
+      "multilingual_cjk": 8,
+      "malformed_noisy": 7,
+      "news_articles": 10,
+      "ecommerce_product": 6,
+      "documentation_sites": 11,
+      "gov_public_sector": 10,
+      "rate_limited_public": 8,
+      "challenge_walls": 9,
+      "minimal_empty": 6
+    },
+    "unhealthyList": [
+      {
+        "id": "v11-static-neverssl",
+        "url": "http://neverssl.com/",
+        "bucket": "static_html",
+        "verdict": "error",
+        "httpStatus": 0,
+        "note": "TypeError: fetch failed"
+      },
+      {
+        "id": "v11-ar-alarabiya",
+        "url": "https://www.alarabiya.net/",
+        "bucket": "multilingual_arabic",
+        "verdict": "dead_4xx",
+        "httpStatus": 403
+      },
+      {
+        "id": "v11-rl-npm-express",
+        "url": "https://www.npmjs.com/package/express",
+        "bucket": "rate_limited_public",
+        "verdict": "dead_4xx",
+        "httpStatus": 403
+      },
+      {
+        "id": "v11-vue-naive",
+        "url": "https://www.naiveui.com/en-US/os-theme",
+        "bucket": "vue_nuxt",
+        "verdict": "dead_4xx",
+        "httpStatus": 404
+      },
+      {
+        "id": "v11-json-dogceo",
+        "url": "https://dog.ceo/api/breeds/list/all",
+        "bucket": "json_xml_text",
+        "verdict": "dead_5xx",
+        "httpStatus": 520
+      },
+      {
+        "id": "v11-red-doi",
+        "url": "https://doi.org/10.1145/3178876.3186081",
+        "bucket": "redirects_canonical",
+        "verdict": "dead_4xx",
+        "httpStatus": 403
+      },
+      {
+        "id": "v11-pdf-css4-icelandic",
+        "url": "https://css4.pub/2015/icelandic.pdf",
+        "bucket": "pdf",
+        "verdict": "dead_4xx",
+        "httpStatus": 404
+      },
+      {
+        "id": "v11-doc-android",
+        "url": "https://developer.android.com/",
+        "bucket": "documentation_sites",
+        "verdict": "error",
+        "httpStatus": 0,
+        "note": "TypeError: fetch failed"
+      }
+    ]
+  }
+}

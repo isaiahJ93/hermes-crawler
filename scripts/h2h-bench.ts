@@ -24,6 +24,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { CORPUS, PHASE1_IDS, phase1Corpus, corpusById, type CorpusEntry } from "../bench/h2h/corpus";
+import { corpusV11Entries } from "../bench/h2h/corpus-v1_1";
 import { runBenchmark } from "../bench/h2h/runner";
 import { buildSummary, writeReports } from "../bench/h2h/report";
 import { judgeAvailable } from "../bench/h2h/judge";
@@ -56,9 +57,13 @@ async function main() {
   }
 
   const mode: "cold" | "warm" = has("--warm") ? "warm" : "cold";
+  const corpusVersion = arg("--corpus") ?? "1.0.0";
   let entries: CorpusEntry[];
   let phase: string;
-  if (has("--all")) {
+  if (corpusVersion === "1.1.0" && has("--all")) {
+    entries = corpusV11Entries() as unknown as CorpusEntry[];
+    phase = "phase4-v1.1.0";
+  } else if (has("--all")) {
     entries = CORPUS;
     phase = "phase2-full";
   } else if (arg("--ids")) {
@@ -90,6 +95,7 @@ async function main() {
     entries,
     mode,
     phase,
+    corpusVersion,
     runId,
     startedAt,
     politeMs: arg("--polite") ? Number(arg("--polite")) : 1500,

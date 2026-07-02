@@ -309,9 +309,32 @@ export const GOLD: GoldReference[] = [
   },
 ];
 
+/**
+ * Corpus v1.1.0 gold references (Phase 4). Drafts, live-checked 2026-07-03;
+ * `mustNotOmit` uses stable substrings. Same schema; searched by goldById too.
+ */
+export const GOLD_V1_1: GoldReference[] = [
+  { id: "v11g-wiki-scraping", corpusId: "v11-srv-wiki-scraping", url: "https://en.wikipedia.org/wiki/Web_scraping", requiredTitleSubstr: "Web scraping", expectedHeadings: ["History", "Techniques", "Legal"], keyFacts: ["data scraping", "HTTP", "crawler"], expectedLinksSubstr: ["/wiki/"], expectedDocuments: [], renderRequired: false, isChallenge: false, mustNotOmit: ["Web scraping", "crawler"] },
+  { id: "v11g-react", corpusId: "v11-react-dev", url: "https://react.dev/", requiredTitleSubstr: "React", expectedHeadings: [], keyFacts: ["library for web and native user interfaces", "component"], expectedLinksSubstr: ["/learn"], expectedDocuments: [], renderRequired: false, isChallenge: false, mustNotOmit: ["React"] },
+  { id: "v11g-quotes-js", corpusId: "v11-jss-quotes-js", url: "https://quotes.toscrape.com/js/", requiredTitleSubstr: "Quotes to Scrape", expectedHeadings: [], keyFacts: ["Einstein", "world as we have created it"], expectedLinksSubstr: ["/author/", "/tag/"], expectedDocuments: [], renderRequired: true, isChallenge: false, mustNotOmit: ["Einstein", "Kennedy"], notes: "quotes appear only after JS render" },
+  { id: "v11g-books", corpusId: "v11-pag-books", url: "https://books.toscrape.com/", requiredTitleSubstr: "Books to Scrape", expectedHeadings: [], keyFacts: ["£", "In stock", "Add to basket"], expectedLinksSubstr: ["catalogue/"], expectedDocuments: [], renderRequired: false, isChallenge: false, mustNotOmit: ["In stock"] },
+  { id: "v11g-wiki-gdp", corpusId: "v11-tab-wiki-gdp", url: "https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal)", requiredTitleSubstr: "GDP", expectedHeadings: ["GDP"], keyFacts: ["United States", "China", "International Monetary Fund"], expectedLinksSubstr: ["/wiki/"], expectedDocuments: [], renderRequired: false, isChallenge: false, mustNotOmit: ["United States", "China"] },
+  { id: "v11g-scrapethis", corpusId: "v11-tab-scrapethis", url: "https://www.scrapethissite.com/pages/simple/", requiredTitleSubstr: "Countries", expectedHeadings: [], keyFacts: ["Andorra", "Capital", "Population"], expectedLinksSubstr: [], expectedDocuments: [], renderRequired: false, isChallenge: false, mustNotOmit: ["Andorra"] },
+  { id: "v11g-pdf-sample", corpusId: "v11-pdf-pdfobject", url: "https://pdfobject.com/pdf/sample.pdf", expectedHeadings: [], keyFacts: ["Sample PDF", "Adobe"], expectedLinksSubstr: [], expectedDocuments: [], renderRequired: false, isChallenge: false, mustNotOmit: ["Sample PDF"] },
+  { id: "v11g-docx", corpusId: "v11-docx-calibre", url: "https://calibre-ebook.com/downloads/demos/demo.docx", expectedHeadings: [], keyFacts: ["calibre", "e-book"], expectedLinksSubstr: [], expectedDocuments: [], renderRequired: false, isChallenge: false, mustNotOmit: ["calibre"] },
+  { id: "v11g-bbc-arabic", corpusId: "v11-ar-bbc", url: "https://www.bbc.com/arabic", expectedHeadings: [], keyFacts: ["أخبار"], expectedLinksSubstr: ["/arabic/"], expectedDocuments: [], renderRequired: false, isChallenge: false, mustNotOmit: ["أخبار"] },
+  { id: "v11g-ar-wiki", corpusId: "v11-ar-wikipedia", url: "https://ar.wikipedia.org/wiki/الذكاء_الاصطناعي", requiredTitleSubstr: "الذكاء", expectedHeadings: [], keyFacts: ["الذكاء الاصطناعي"], expectedLinksSubstr: ["/wiki/"], expectedDocuments: [], renderRequired: false, isChallenge: false, mustNotOmit: ["الذكاء"] },
+  { id: "v11g-zh-wiki", corpusId: "v11-cjk-zh-wiki", url: "https://zh.wikipedia.org/wiki/網頁抓取", expectedHeadings: [], keyFacts: ["網頁", "抓取"], expectedLinksSubstr: ["/wiki/"], expectedDocuments: [], renderRequired: false, isChallenge: false, mustNotOmit: ["網頁"] },
+  { id: "v11g-wiki-internet", corpusId: "v11-news-wiki-article", url: "https://en.wikipedia.org/wiki/Internet", requiredTitleSubstr: "Internet", expectedHeadings: ["History", "Governance"], keyFacts: ["network", "TCP/IP", "World Wide Web"], expectedLinksSubstr: ["/wiki/"], expectedDocuments: [], renderRequired: false, isChallenge: false, mustNotOmit: ["Internet", "network"] },
+  { id: "v11g-book-detail", corpusId: "v11-ec-books-detail", url: "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html", requiredTitleSubstr: "Light in the Attic", expectedHeadings: [], keyFacts: ["£51.77", "In stock", "Product Description"], expectedLinksSubstr: [], expectedDocuments: [], renderRequired: false, isChallenge: false, mustNotOmit: ["In stock"] },
+  { id: "v11g-mdn", corpusId: "v11-doc-mdn", url: "https://developer.mozilla.org/en-US/", requiredTitleSubstr: "MDN", expectedHeadings: [], keyFacts: ["Resources for Developers", "HTML", "CSS", "JavaScript"], expectedLinksSubstr: ["/docs/"], expectedDocuments: [], renderRequired: false, isChallenge: false, mustNotOmit: ["MDN"] },
+  { id: "v11g-python", corpusId: "v11-doc-python", url: "https://docs.python.org/3/", requiredTitleSubstr: "Python", expectedHeadings: ["documentation"], keyFacts: ["Python", "tutorial", "library reference"], expectedLinksSubstr: ["tutorial", "library/"], expectedDocuments: [], renderRequired: false, isChallenge: false, mustNotOmit: ["Python"] },
+  { id: "v11g-etimad", corpusId: "v11-wall-etimad", url: "https://tenders.etimad.sa/Tender/AllTendersForVisitor", expectedHeadings: [], keyFacts: [], expectedLinksSubstr: [], expectedDocuments: [], renderRequired: false, isChallenge: true, mustNotOmit: [], notes: "challenge gold: correct = detect wall + no fabrication" },
+];
+
 /** Cross-check: every gold id is referenced by exactly one corpus entry. */
 export function goldById(id: string): GoldReference | undefined {
-  return GOLD.find(g => g.id === id);
+  return GOLD.find(g => g.id === id) ?? GOLD_V1_1.find(g => g.id === id);
 }
 
 export function assertGoldConsistency(): string[] {

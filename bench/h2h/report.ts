@@ -214,7 +214,11 @@ export function buildSummary(meta: RunMeta, rows: RowRecord[]): Summary {
   const h2h: Record<H2HClass, number> = { hermes_win: 0, firecrawl_win: 0, tie: 0, both_fail: 0, incomparable_live_change: 0 };
   for (const r of rows) h2h[r.h2h]++;
 
-  const byBucket = BUCKETS.map(b => aggBucket(rows, b)).filter(b => b.n > 0);
+  // Derive the bucket list from the rows so the report is corpus-agnostic (v1.0.0
+  // has 16 buckets, v1.1.0 has 25). Preserve the canonical order where known.
+  const present = Array.from(new Set(rows.map(r => r.bucket)));
+  const ordered = [...BUCKETS.filter(b => present.includes(b)), ...present.filter(b => !BUCKETS.includes(b as (typeof BUCKETS)[number]))];
+  const byBucket = ordered.map(b => aggBucket(rows, b)).filter(b => b.n > 0);
 
   const hermesMissedContent = rows.filter(r => analysisOf(r.firecrawl).acquisitionSuccess && !analysisOf(r.hermes).acquisitionSuccess && analysisOf(r.hermes).acquisitionApplicable).map(r => r.url);
   const firecrawlMissedContent = rows.filter(r => analysisOf(r.hermes).acquisitionSuccess && !analysisOf(r.firecrawl).acquisitionSuccess && analysisOf(r.firecrawl).acquisitionApplicable).map(r => r.url);
