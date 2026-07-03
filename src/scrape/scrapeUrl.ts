@@ -588,8 +588,8 @@ async function finishDocx(
     cleanedMarkdown: extraction.markdown,
     cleanedText: extraction.text,
     rawHtmlPath,
-    extractedLinks: [],
-    discoveredDocuments: [],
+    extractedLinks: extraction.links ?? [],
+    discoveredDocuments: discoverDocuments(extraction.links ?? []),
     contentHash: contentHash(extraction.markdown, extraction.text),
     extractionMethod: "docx",
     rendered: false,
@@ -667,8 +667,8 @@ async function finishXlsx(result: ScrapeResult, url: URL, raw: RawFetch, stampMs
     cleanedMarkdown: ex.markdown,
     cleanedText: ex.text,
     rawHtmlPath,
-    extractedLinks: [],
-    discoveredDocuments: [],
+    extractedLinks: ex.links ?? [],
+    discoveredDocuments: discoverDocuments(ex.links ?? []),
     contentHash: contentHash(ex.markdown, ex.text),
     extractionMethod: "xlsx",
     rendered: false,
@@ -685,14 +685,14 @@ async function finishNonHtml(result: ScrapeResult, url: URL, raw: RawFetch, stam
   const ex = await extractNonHtml(nh.kind!, raw.bytes, raw.contentType);
   const engineOf: Record<string, ExtractionMethod> = { json: "json", xml: "xml", csv: "csv", text: "text" };
   const hasContent = (ex.text?.trim().length ?? 0) > 0;
-  l.info("non-html finished", { kind: nh.kind, detectedMime: nh.detectedMime, bySignature: nh.bySignature, chars: ex.text.length });
+  l.info("non-html finished", { kind: nh.kind, detectedMime: nh.detectedMime, bySignature: nh.bySignature, chars: ex.text.length, links: ex.links.length });
   return {
     ...result,
     cleanedMarkdown: ex.markdown,
     cleanedText: ex.text,
     rawHtmlPath: await persistRaw(url.href, `.${nh.kind}`, raw.bytes, stampMs).catch(() => undefined),
-    extractedLinks: [],
-    discoveredDocuments: [],
+    extractedLinks: ex.links,
+    discoveredDocuments: discoverDocuments(ex.links),
     contentHash: contentHash(ex.markdown, ex.text),
     extractionMethod: engineOf[nh.kind!]!,
     rendered: false,
@@ -733,8 +733,8 @@ async function finishPdf(
     cleanedMarkdown: extraction.markdown,
     cleanedText: extraction.text,
     rawHtmlPath,
-    extractedLinks: [],
-    discoveredDocuments: [],
+    extractedLinks: extraction.links ?? [],
+    discoveredDocuments: discoverDocuments(extraction.links ?? []),
     contentHash: contentHash(extraction.text, undefined),
     extractionMethod: "pdf",
     rendered: false,

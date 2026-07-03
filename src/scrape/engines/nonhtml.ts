@@ -22,7 +22,17 @@ export interface NonHtmlExtraction {
   markdown: string;
   text: string;
   metadata: Record<string, unknown>;
+  links: string[]; // real hyperlinks discovered in the resource (structure)
   note?: string;
+}
+
+const URL_RE = /https?:\/\/[^\s"'<>)\]}]+/g;
+
+/** Collect real, absolute http(s) links from arbitrary text (deduped, capped). */
+function collectUrls(...texts: string[]): string[] {
+  const out = new Set<string>();
+  for (const t of texts) for (const m of t.matchAll(URL_RE)) out.add(m[0].replace(/[.,;]+$/, ""));
+  return [...out].slice(0, 500);
 }
 
 const CTYPE = {
@@ -98,35 +108,57 @@ function decode(bytes: Buffer, contentType?: string): string {
   return bytes.toString("utf8").replace(/^﻿/, "");
 }
 
-/** JSON → readable key/value markdown + structured metadata (keys, type, size). */
+/** True when every array element is a flat object → renderable as a table. */
+function isRecordArray(v: unknown): v is Record<string, unknown>[] {
+  return Array.isArray(v) && v.length > 0 && v.every(e => e !== null && typeof e === "object" && !Array.isArray(e) && Object.values(e as object).every(x => x === null || typeof x !== "object"));
+}
+
+function recordsToTable(rows: Record<string, unknown>[]): string {
+  const cols = [...new Set(rows.flatMap(r => Object.keys(r)))].slice(0, 30);
+  const md = [`| ${cols.join(" | ")} |`, `| ${cols.map(() => "---").join(" | ")} |`];
+  for (const r of rows.slice(0, 1000)) md.push(`| ${cols.map(c => String(r[c] ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ")).join(" | ")} |`);
+  return md.join("\n");
+}
+
+/** JSON → structured markdown (heading sections + tables for record arrays) + links. */
 function extractJson(raw: string): NonHtmlExtraction {
   let value: unknown;
   try {
     value = JSON.parse(raw);
   } catch (e) {
-    return { kind: "json", markdown: raw.trim(), text: raw.trim(), metadata: { jsonParseError: e instanceof Error ? e.message : String(e) }, note: "invalid JSON; raw retained" };
+    return { kind: "json", markdown: raw.trim(), text: raw.trim(), metadata: { jsonParseError: e instanceof Error ? e.message : String(e) }, links: collectUrls(raw), note: "invalid JSON; raw retained" };
   }
-  const lines: string[] = [];
-  const walk = (v: unknown, path: string, depth: number) => {
-    if (depth > 6) return;
-    if (Array.isArray(v)) {
-      lines.push(`${path || "(root)"}: array[${v.length}]`);
-      v.slice(0, 50).forEach((item, i) => walk(item, `${path}[${i}]`, depth + 1));
+  const md: string[] = [];
+  const textLines: string[] = [];
+  // Render nested objects as heading sections; flat record arrays as tables;
+  // scalars as key/value lines — preserving hierarchy, not flattening to noise.
+  const render = (v: unknown, name: string, depth: number) => {
+    if (depth > 8) return;
+    if (isRecordArray(v)) {
+      if (name) md.push(`${"#".repeat(Math.min(6, depth + 2))} ${name} (${v.length})`);
+      md.push(recordsToTable(v));
+      textLines.push(`${name}: ${v.length} records`);
+    } else if (Array.isArray(v)) {
+      if (name) md.push(`${"#".repeat(Math.min(6, depth + 2))} ${name} (array[${v.length}])`);
+      v.slice(0, 100).forEach((item, i) => render(item, `${name || "item"}[${i}]`, depth + 1));
     } else if (v && typeof v === "object") {
-      for (const [k, val] of Object.entries(v as Record<string, unknown>)) walk(val, path ? `${path}.${k}` : k, depth + 1);
+      if (name) md.push(`${"#".repeat(Math.min(6, depth + 2))} ${name}`);
+      for (const [k, val] of Object.entries(v as Record<string, unknown>)) render(val, k, depth + 1);
     } else {
-      lines.push(`${path}: ${String(v)}`);
+      md.push(`- **${name}**: ${String(v)}`);
+      textLines.push(`${name}: ${String(v)}`);
     }
   };
-  walk(value, "", 0);
+  render(value, "", 0);
   const pretty = JSON.stringify(value, null, 2);
-  const text = lines.join("\n");
   const topKeys = value && typeof value === "object" && !Array.isArray(value) ? Object.keys(value as object) : undefined;
+  const body = md.join("\n");
   return {
     kind: "json",
-    markdown: "```json\n" + pretty.slice(0, 200_000) + "\n```\n\n" + text,
-    text: `${text}\n\n${pretty}`,
-    metadata: { jsonType: Array.isArray(value) ? "array" : typeof value, topLevelKeys: topKeys, fieldCount: lines.length },
+    markdown: `${body}\n\n\`\`\`json\n${pretty.slice(0, 200_000)}\n\`\`\``,
+    text: `${textLines.join("\n")}\n\n${pretty}`,
+    metadata: { jsonType: Array.isArray(value) ? "array" : typeof value, topLevelKeys: topKeys },
+    links: collectUrls(pretty),
   };
 }
 
@@ -136,7 +168,7 @@ async function extractXml(raw: string): Promise<NonHtmlExtraction> {
   try {
     parsed = await parseStringPromise(raw, { explicitArray: false, mergeAttrs: false, attrkey: "@", charkey: "#" });
   } catch (e) {
-    return { kind: "xml", markdown: raw.trim(), text: raw.trim(), metadata: { xmlParseError: e instanceof Error ? e.message : String(e) }, note: "invalid XML; raw retained" };
+    return { kind: "xml", markdown: raw.trim(), text: raw.trim(), metadata: { xmlParseError: e instanceof Error ? e.message : String(e) }, links: collectUrls(raw), note: "invalid XML; raw retained" };
   }
   const lines: string[] = [];
   const render = (node: unknown, name: string, depth: number) => {
@@ -162,7 +194,9 @@ async function extractXml(raw: string): Promise<NonHtmlExtraction> {
   const rootName = parsed && typeof parsed === "object" ? Object.keys(parsed as object)[0] ?? "xml" : "xml";
   render((parsed as Record<string, unknown>)[rootName], rootName, 0);
   const text = lines.join("\n");
-  return { kind: "xml", markdown: text, text, metadata: { xmlRoot: rootName, nodeCount: lines.length } };
+  // Real links: RSS/Atom <link> elements + any href attributes + raw URLs.
+  const links = collectUrls(raw);
+  return { kind: "xml", markdown: text, text, metadata: { xmlRoot: rootName, nodeCount: lines.length }, links };
 }
 
 /** CSV → delimiter-detected table (headers + rows) → markdown + structured rows. */
@@ -172,7 +206,7 @@ function extractCsv(raw: string): NonHtmlExtraction {
   for (const ch of sample) if (ch in counts) counts[ch]!++;
   const delim = (Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0]) || ",";
   const rows = parseCsv(raw, delim);
-  if (rows.length === 0) return { kind: "csv", markdown: raw.trim(), text: raw.trim(), metadata: { csvRows: 0 }, note: "no CSV rows parsed" };
+  if (rows.length === 0) return { kind: "csv", markdown: raw.trim(), text: raw.trim(), metadata: { csvRows: 0 }, links: collectUrls(raw), note: "no CSV rows parsed" };
   const headers = rows[0]!;
   const body = rows.slice(1);
   const md: string[] = [];
@@ -186,6 +220,7 @@ function extractCsv(raw: string): NonHtmlExtraction {
     markdown: md.join("\n"),
     text,
     metadata: { csvDelimiter: delim === "\t" ? "tab" : delim, csvHeaders: headers, csvRowCount: body.length, csvMalformedRows: malformed },
+    links: collectUrls(raw),
     note: malformed ? `${malformed} rows have a column count != header` : undefined,
   };
 }
@@ -215,7 +250,7 @@ function parseCsv(input: string, delim: string): string[][] {
 
 function extractText(raw: string): NonHtmlExtraction {
   const t = raw.replace(/\r\n/g, "\n").trim();
-  return { kind: "text", markdown: t, text: t, metadata: { textLength: t.length, lineCount: t.split("\n").length } };
+  return { kind: "text", markdown: t, text: t, metadata: { textLength: t.length, lineCount: t.split("\n").length }, links: collectUrls(t) };
 }
 
 export async function extractNonHtml(kind: NonHtmlKind, bytes: Buffer, contentType?: string): Promise<NonHtmlExtraction> {

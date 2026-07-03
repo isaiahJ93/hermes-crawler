@@ -55,6 +55,20 @@ describe("WS1 non-HTML MIME routing", () => {
     expect(ex.metadata.xmlRoot).toBe("note");
   });
 
+  it("extracts real links from JSON/XML/text (structure, Track 1)", async () => {
+    const j = await extractNonHtml("json", b('{"home":"https://example.com/","docs":"https://example.com/docs"}'), "application/json");
+    expect(j.links).toContain("https://example.com/");
+    expect(j.links).toContain("https://example.com/docs");
+    const x = await extractNonHtml("xml", b('<?xml version="1.0"?><rss><channel><link>https://ex.com/a</link></channel></rss>'), "application/xml");
+    expect(x.links).toContain("https://ex.com/a");
+  });
+
+  it("renders a JSON array of flat records as a markdown table (structure)", async () => {
+    const arr = await extractNonHtml("json", b('[{"id":1,"name":"a"},{"id":2,"name":"b"}]'), "application/json");
+    expect(arr.markdown).toContain("| id | name |");
+    expect(arr.markdown).toContain("| 1 | a |");
+  });
+
   it("CSV → delimiter-detected table + row/header structure", async () => {
     const ex = await extractNonHtml("csv", b('name,capital\nAndorra,Andorra la Vella\nPeru,Lima'), "text/csv");
     expect(ex.metadata.csvHeaders).toEqual(["name", "capital"]);

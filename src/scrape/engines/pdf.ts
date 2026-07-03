@@ -16,7 +16,50 @@ export interface PdfExtraction {
   text?: string;
   numPages?: number;
   title?: string;
+  links?: string[]; // real hyperlink annotations (structure)
   note?: string;
+}
+
+interface PdfLine { str: string; h: number; y: number; }
+
+/**
+ * Conservative structure pass (Phase 4 Track 1): group text items into lines,
+ * infer heading levels ONLY from clearly-larger font height (never hallucinated),
+ * drop headers/footers that repeat on most pages, and preserve page boundaries.
+ */
+function structurePdf(pageLines: PdfLine[][]): string {
+  const nPages = pageLines.length;
+  // Repeated header/footer detection: normalized lines appearing on ≥60% of pages.
+  const freq = new Map<string, number>();
+  for (const lines of pageLines) {
+    const seen = new Set<string>();
+    for (const l of lines) {
+      const k = l.str.trim().toLowerCase().replace(/\d+/g, "#");
+      if (k.length >= 3 && !seen.has(k)) { seen.add(k); freq.set(k, (freq.get(k) ?? 0) + 1); }
+    }
+  }
+  const boiler = new Set([...freq].filter(([, c]) => nPages >= 3 && c >= Math.ceil(nPages * 0.6)).map(([k]) => k));
+
+  const allH = pageLines.flat().map(l => l.h).filter(h => h > 0).sort((a, b) => a - b);
+  const median = allH.length ? allH[Math.floor(allH.length / 2)]! : 0;
+
+  const out: string[] = [];
+  pageLines.forEach((lines, pi) => {
+    if (nPages > 1) out.push(`\n<!-- page ${pi + 1} -->`);
+    for (const l of lines) {
+      const s = l.str.trim();
+      if (!s) continue;
+      if (boiler.has(s.toLowerCase().replace(/\d+/g, "#"))) continue; // drop repeated header/footer
+      // Heading only when the font is clearly larger AND the line is short (a title,
+      // not a large-font paragraph). Two conservative levels; never for long lines.
+      if (median > 0 && s.length <= 90) {
+        if (l.h >= median * 1.6) { out.push(`## ${s}`); continue; }
+        if (l.h >= median * 1.3) { out.push(`### ${s}`); continue; }
+      }
+      out.push(s);
+    }
+  });
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 /** Chars of extracted text below this per-page ratio ⇒ treat as scanned/needs OCR. */
@@ -57,13 +100,39 @@ export async function extractPdf(bytes: Buffer): Promise<PdfExtraction> {
   try {
     const numPages = doc.numPages;
     const parts: string[] = [];
+    const pageLines: PdfLine[][] = [];
+    const links = new Set<string>();
     for (let i = 1; i <= numPages; i++) {
       const page = await doc.getPage(i);
       const tc = await page.getTextContent();
       parts.push(tc.items.map((it: unknown) => (it as { str?: string }).str ?? "").join(" "));
+      // Group text items into lines by Y position, tracking font height for headings.
+      const byY = new Map<number, { str: string[]; h: number }>();
+      for (const it of tc.items as Array<{ str?: string; height?: number; transform?: number[] }>) {
+        const s = it.str ?? "";
+        if (!s.trim()) continue;
+        const y = Math.round((it.transform?.[5] ?? 0) / 2) * 2;
+        const h = it.height ?? 0;
+        const e = byY.get(y) ?? { str: [], h: 0 };
+        e.str.push(s);
+        e.h = Math.max(e.h, h);
+        byY.set(y, e);
+      }
+      const lines = [...byY.entries()].sort((a, b) => b[0] - a[0]).map(([y, v]) => ({ str: v.str.join(" ").replace(/\s+/g, " "), h: v.h, y }));
+      pageLines.push(lines);
+      // Real hyperlink annotations (structure).
+      try {
+        const anns = (await page.getAnnotations()) as Array<{ subtype?: string; url?: string }>;
+        for (const a of anns) if ((a.subtype === "Link" || a.url) && a.url && /^https?:\/\//i.test(a.url)) links.add(a.url);
+      } catch { /* annotations best-effort */ }
       page.cleanup();
     }
     const text = parts.join("\n").replace(/[ \t]+\n/g, "\n").trim();
+    let structured = text;
+    try {
+      structured = structurePdf(pageLines) || text;
+    } catch { /* fall back to plain text */ }
+    const linkList = [...links].slice(0, 500);
 
     let title: string | undefined;
     try {
@@ -92,7 +161,7 @@ export async function extractPdf(bytes: Buffer): Promise<PdfExtraction> {
       };
     }
 
-    return { status: "text_extracted", markdown: text, text, numPages, title };
+    return { status: "text_extracted", markdown: structured, text, numPages, title, links: linkList };
   } catch (error) {
     return {
       status: "failed",

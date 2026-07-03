@@ -18,6 +18,7 @@ export interface XlsxExtraction {
   markdown?: string;
   text?: string;
   sheets?: XlsxSheet[];
+  links?: string[]; // cell hyperlinks (structure)
   metadata?: Record<string, unknown>;
   note?: string;
 }
@@ -40,11 +41,21 @@ export function extractXlsx(bytes: Buffer): XlsxExtraction {
   const sheets: XlsxSheet[] = [];
   const mdParts: string[] = [];
   const textParts: string[] = [];
+  const links = new Set<string>();
   let anyCells = false;
+  // Workbook properties (title/author/subject) — document metadata (structure).
+  const props = (wb.Props ?? {}) as { Title?: string; Author?: string; Subject?: string };
+  if (props.Title) mdParts.push(`# ${props.Title}`);
 
   for (const name of names) {
     const ws = wb.Sheets[name];
     if (!ws) continue;
+    // Cell hyperlinks (real links, structure).
+    for (const [addr, cell] of Object.entries(ws)) {
+      if (addr.startsWith("!")) continue;
+      const target = (cell as { l?: { Target?: string } }).l?.Target;
+      if (target && /^https?:\/\//i.test(target)) links.add(target);
+    }
     const ref = ws["!ref"];
     const range = ref ? XLSX.utils.decode_range(ref) : undefined;
     const nRows = range ? range.e.r - range.s.r + 1 : 0;
@@ -80,6 +91,7 @@ export function extractXlsx(bytes: Buffer): XlsxExtraction {
     markdown: mdParts.join("\n\n"),
     text: textParts.join("\n\n"),
     sheets,
-    metadata: { sheetNames: names, sheetCount: names.length },
+    links: [...links].slice(0, 500),
+    metadata: { sheetNames: names, sheetCount: names.length, title: props.Title, author: props.Author },
   };
 }

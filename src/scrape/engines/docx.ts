@@ -13,6 +13,7 @@ export interface DocxExtraction {
   status: DocumentStatus;
   markdown?: string;
   text?: string;
+  links?: string[]; // hyperlinks preserved by mammoth (structure)
   note?: string;
 }
 
@@ -30,8 +31,14 @@ export async function extractDocx(bytes: Buffer): Promise<DocxExtraction> {
 
   const markdown = parseMarkdown(html);
   let text = "";
+  const links: string[] = [];
   try {
-    text = load(html).text().replace(/\s+/g, " ").trim();
+    const $ = load(html);
+    text = $.text().replace(/\s+/g, " ").trim();
+    $("a[href]").each((_, a) => {
+      const href = $(a).attr("href");
+      if (href && /^https?:\/\//i.test(href)) links.push(href);
+    });
   } catch {
     /* ignore */
   }
@@ -39,5 +46,5 @@ export async function extractDocx(bytes: Buffer): Promise<DocxExtraction> {
   if (text.length === 0 && markdown.trim().length === 0) {
     return { status: "failed", note: "DOCX produced no extractable text (empty or unsupported content)." };
   }
-  return { status: "text_extracted", markdown, text };
+  return { status: "text_extracted", markdown, text, links: [...new Set(links)].slice(0, 500) };
 }
