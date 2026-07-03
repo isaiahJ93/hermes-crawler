@@ -1,0 +1,869 @@
+{
+  "started": "2026-07-03T03:39:28.953Z",
+  "candidates": [
+    {
+      "id": "cf-g2",
+      "url": "https://www.g2.com/",
+      "suspectedVendor": "cloudflare"
+    },
+    {
+      "id": "cf-indeed",
+      "url": "https://www.indeed.com/",
+      "suspectedVendor": "cloudflare"
+    },
+    {
+      "id": "cf-glassdoor",
+      "url": "https://www.glassdoor.com/index.htm",
+      "suspectedVendor": "cloudflare"
+    },
+    {
+      "id": "cf-zillow",
+      "url": "https://www.zillow.com/",
+      "suspectedVendor": "cloudflare"
+    },
+    {
+      "id": "cf-crunchbase",
+      "url": "https://www.crunchbase.com/",
+      "suspectedVendor": "cloudflare"
+    },
+    {
+      "id": "cf-yelp",
+      "url": "https://www.yelp.com/",
+      "suspectedVendor": "cloudflare"
+    },
+    {
+      "id": "cf-upwork",
+      "url": "https://www.upwork.com/",
+      "suspectedVendor": "cloudflare"
+    },
+    {
+      "id": "cf-patreon",
+      "url": "https://www.patreon.com/",
+      "suspectedVendor": "cloudflare"
+    },
+    {
+      "id": "cf-discord",
+      "url": "https://discord.com/",
+      "suspectedVendor": "cloudflare"
+    },
+    {
+      "id": "cf-clean-cloudflare",
+      "url": "https://www.cloudflare.com/",
+      "suspectedVendor": "cloudflare",
+      "expectClean": true
+    },
+    {
+      "id": "cf-clean-digitalocean",
+      "url": "https://www.digitalocean.com/",
+      "suspectedVendor": "cloudflare",
+      "expectClean": true
+    },
+    {
+      "id": "imp-etimad",
+      "url": "https://tenders.etimad.sa/Tender/AllTendersForVisitor",
+      "suspectedVendor": "imperva"
+    },
+    {
+      "id": "imp-adnoc",
+      "url": "https://www.adnoc.ae/",
+      "suspectedVendor": "imperva"
+    },
+    {
+      "id": "imp-saudi-moj",
+      "url": "https://www.moj.gov.sa/en",
+      "suspectedVendor": "imperva"
+    },
+    {
+      "id": "imp-tv5",
+      "url": "https://www.tv5monde.com/",
+      "suspectedVendor": "imperva"
+    },
+    {
+      "id": "imp-samsung",
+      "url": "https://www.samsung.com/",
+      "suspectedVendor": "imperva"
+    },
+    {
+      "id": "f5-adgpg",
+      "url": "https://www.adgpg.gov.ae/en/For-Suppliers/Public-Tenders",
+      "suspectedVendor": "f5_big_ip",
+      "notes": "empty-Cookie F5 case (fixed in Phase 2)"
+    },
+    {
+      "id": "f5-dib",
+      "url": "https://www.dib.ae/",
+      "suspectedVendor": "f5_big_ip"
+    },
+    {
+      "id": "f5-emirates-nbd",
+      "url": "https://www.emiratesnbd.com/en",
+      "suspectedVendor": "f5_big_ip"
+    },
+    {
+      "id": "ak-nike",
+      "url": "https://www.nike.com/",
+      "suspectedVendor": "akamai"
+    },
+    {
+      "id": "ak-walmart",
+      "url": "https://www.walmart.com/",
+      "suspectedVendor": "akamai"
+    },
+    {
+      "id": "ak-bestbuy",
+      "url": "https://www.bestbuy.com/",
+      "suspectedVendor": "akamai"
+    },
+    {
+      "id": "ak-homedepot",
+      "url": "https://www.homedepot.com/",
+      "suspectedVendor": "akamai"
+    },
+    {
+      "id": "ak-ups",
+      "url": "https://www.ups.com/",
+      "suspectedVendor": "akamai"
+    },
+    {
+      "id": "ak-delta",
+      "url": "https://www.delta.com/",
+      "suspectedVendor": "akamai"
+    },
+    {
+      "id": "ak-marriott",
+      "url": "https://www.marriott.com/",
+      "suspectedVendor": "akamai"
+    },
+    {
+      "id": "ak-ticketmaster",
+      "url": "https://www.ticketmaster.com/",
+      "suspectedVendor": "akamai"
+    },
+    {
+      "id": "ak-clean-adobe",
+      "url": "https://www.adobe.com/",
+      "suspectedVendor": "akamai",
+      "expectClean": true
+    },
+    {
+      "id": "ak-clean-ibm",
+      "url": "https://www.ibm.com/",
+      "suspectedVendor": "akamai",
+      "expectClean": true
+    },
+    {
+      "id": "dd-leboncoin",
+      "url": "https://www.leboncoin.fr/",
+      "suspectedVendor": "datadome"
+    },
+    {
+      "id": "dd-vinted",
+      "url": "https://www.vinted.com/",
+      "suspectedVendor": "datadome"
+    },
+    {
+      "id": "dd-footlocker",
+      "url": "https://www.footlocker.com/",
+      "suspectedVendor": "datadome"
+    },
+    {
+      "id": "dd-hermes",
+      "url": "https://www.hermes.com/us/en/",
+      "suspectedVendor": "datadome"
+    },
+    {
+      "id": "dd-rakuten",
+      "url": "https://www.rakuten.com/",
+      "suspectedVendor": "datadome"
+    },
+    {
+      "id": "dd-seloger",
+      "url": "https://www.seloger.com/",
+      "suspectedVendor": "datadome"
+    },
+    {
+      "id": "px-zillow2",
+      "url": "https://www.zillow.com/homes/",
+      "suspectedVendor": "perimeterx"
+    },
+    {
+      "id": "px-grubhub",
+      "url": "https://www.grubhub.com/",
+      "suspectedVendor": "perimeterx"
+    },
+    {
+      "id": "px-shopify",
+      "url": "https://www.shopify.com/",
+      "suspectedVendor": "perimeterx"
+    },
+    {
+      "id": "px-fiverr",
+      "url": "https://www.fiverr.com/",
+      "suspectedVendor": "perimeterx"
+    },
+    {
+      "id": "px-wellsfargo",
+      "url": "https://www.wellsfargo.com/",
+      "suspectedVendor": "perimeterx"
+    },
+    {
+      "id": "int-similarweb",
+      "url": "https://www.similarweb.com/",
+      "suspectedVendor": "unknown",
+      "notes": "served clean to a browser-like client in Phase 4"
+    },
+    {
+      "id": "int-nseindia",
+      "url": "https://www.nseindia.com/",
+      "suspectedVendor": "unknown"
+    },
+    {
+      "id": "int-imdb",
+      "url": "https://www.imdb.com/",
+      "suspectedVendor": "unknown",
+      "notes": "HTTP 202 soft-block observed"
+    },
+    {
+      "id": "int-producthunt",
+      "url": "https://www.producthunt.com/",
+      "suspectedVendor": "unknown"
+    },
+    {
+      "id": "int-reuters",
+      "url": "https://www.reuters.com/technology/",
+      "suspectedVendor": "unknown"
+    },
+    {
+      "id": "int-etsy",
+      "url": "https://www.etsy.com/",
+      "suspectedVendor": "unknown"
+    },
+    {
+      "id": "clean-example",
+      "url": "https://example.com/",
+      "suspectedVendor": "none",
+      "expectClean": true
+    },
+    {
+      "id": "clean-wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Main_Page",
+      "suspectedVendor": "none",
+      "expectClean": true
+    },
+    {
+      "id": "clean-mdn",
+      "url": "https://developer.mozilla.org/en-US/",
+      "suspectedVendor": "none",
+      "expectClean": true
+    },
+    {
+      "id": "clean-python",
+      "url": "https://docs.python.org/3/",
+      "suspectedVendor": "none",
+      "expectClean": true
+    },
+    {
+      "id": "clean-github",
+      "url": "https://github.com/",
+      "suspectedVendor": "none",
+      "expectClean": true
+    },
+    {
+      "id": "clean-npm",
+      "url": "https://www.npmjs.com/",
+      "suspectedVendor": "none",
+      "expectClean": true
+    }
+  ],
+  "probes": [
+    {
+      "url": "https://www.g2.com/",
+      "httpStatus": 403,
+      "finalUrl": "https://www.g2.com/",
+      "vendor": "cloudflare",
+      "vendorEvidence": "header:cf-ray",
+      "walledNow": true,
+      "challengeMarkers": true,
+      "bytes": 1685,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.indeed.com/",
+      "httpStatus": 403,
+      "finalUrl": "https://www.indeed.com/",
+      "vendor": "cloudflare",
+      "vendorEvidence": "header:cf-ray",
+      "walledNow": true,
+      "challengeMarkers": false,
+      "bytes": 27709,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.glassdoor.com/index.htm",
+      "httpStatus": 403,
+      "finalUrl": "https://www.glassdoor.com/index.htm",
+      "vendor": "cloudflare",
+      "vendorEvidence": "header:cf-ray",
+      "walledNow": true,
+      "challengeMarkers": false,
+      "bytes": 240961,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.zillow.com/",
+      "httpStatus": 403,
+      "finalUrl": "https://www.zillow.com/",
+      "vendor": "perimeterx",
+      "vendorEvidence": "body-marker",
+      "walledNow": true,
+      "challengeMarkers": true,
+      "bytes": 5776,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.crunchbase.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.crunchbase.com/",
+      "vendor": "cloudflare",
+      "vendorEvidence": "header:cf-ray",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 809303,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.yelp.com/",
+      "httpStatus": 403,
+      "finalUrl": "https://www.yelp.com/",
+      "vendor": "datadome",
+      "vendorEvidence": "header:x-datadome",
+      "walledNow": true,
+      "challengeMarkers": false,
+      "bytes": 779,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.upwork.com/",
+      "httpStatus": 403,
+      "finalUrl": "https://www.upwork.com/",
+      "vendor": "cloudflare",
+      "vendorEvidence": "header:cf-ray",
+      "walledNow": true,
+      "challengeMarkers": false,
+      "bytes": 344389,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.patreon.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.patreon.com/",
+      "vendor": "cloudflare",
+      "vendorEvidence": "header:cf-ray",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 335441,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://discord.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://discord.com/",
+      "vendor": "cloudflare",
+      "vendorEvidence": "header:cf-ray",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 169844,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.cloudflare.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.cloudflare.com/",
+      "vendor": "cloudflare",
+      "vendorEvidence": "header:cf-ray",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 1293258,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.digitalocean.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.digitalocean.com/",
+      "vendor": "cloudflare",
+      "vendorEvidence": "header:cf-ray",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 307834,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://tenders.etimad.sa/Tender/AllTendersForVisitor",
+      "httpStatus": 200,
+      "finalUrl": "https://tenders.etimad.sa/Tender/AllTendersForVisitor",
+      "vendor": "imperva",
+      "vendorEvidence": "body-marker",
+      "walledNow": true,
+      "challengeMarkers": true,
+      "bytes": 347686,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.adnoc.ae/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.adnoc.ae/",
+      "vendor": "f5_big_ip",
+      "vendorEvidence": "header:set-cookie",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 379357,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.moj.gov.sa/en",
+      "httpStatus": 200,
+      "finalUrl": "https://www.moj.gov.sa/english/pages/filenotfoundpage.aspx",
+      "vendor": "f5_big_ip",
+      "vendorEvidence": "header:set-cookie",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 63186,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.tv5monde.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.tv5monde.com/",
+      "vendor": "akamai",
+      "vendorEvidence": "header:set-cookie",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 114261,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.samsung.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.samsung.com/au/",
+      "vendor": "akamai",
+      "vendorEvidence": "header:x-akamai-transformed",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 350381,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.adgpg.gov.ae/en/For-Suppliers/Public-Tenders",
+      "httpStatus": 404,
+      "finalUrl": "https://www.adgpg.gov.ae/en/For-Suppliers/Public-Tenders",
+      "vendor": "f5_big_ip",
+      "vendorEvidence": "header:set-cookie",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 30323,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.dib.ae/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.dib.ae/",
+      "vendor": "f5_big_ip",
+      "vendorEvidence": "header:set-cookie",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 136364,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.emiratesnbd.com/en",
+      "httpStatus": 200,
+      "finalUrl": "https://www.emiratesnbd.com/en",
+      "vendor": "cloudflare",
+      "vendorEvidence": "header:cf-ray",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 1336200,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.nike.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.nike.com/au/",
+      "vendor": "akamai",
+      "vendorEvidence": "header:akamai-grn",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 786939,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.walmart.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.walmart.com/",
+      "vendor": "akamai",
+      "vendorEvidence": "header:x-akamai-transformed",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 405229,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.bestbuy.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.bestbuy.com/",
+      "vendor": "akamai",
+      "vendorEvidence": "header:akamai-grn",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 7055,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.homedepot.com/",
+      "httpStatus": 403,
+      "finalUrl": "https://www.homedepot.com/",
+      "vendor": "akamai",
+      "vendorEvidence": "header:akamai-grn",
+      "walledNow": true,
+      "challengeMarkers": false,
+      "bytes": 371,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.ups.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.ups.com/us/en/home",
+      "vendor": "akamai",
+      "vendorEvidence": "header:x-akamai-transformed",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 47058,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.delta.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.delta.com/",
+      "vendor": "akamai",
+      "vendorEvidence": "header:akamai-grn",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 8495,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.marriott.com/",
+      "httpStatus": 403,
+      "finalUrl": "https://www.marriott.com/default.mi",
+      "vendor": "akamai",
+      "vendorEvidence": "header:akamai-grn",
+      "walledNow": true,
+      "challengeMarkers": false,
+      "bytes": 382,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.ticketmaster.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.ticketmaster.com/",
+      "vendor": "unknown",
+      "vendorEvidence": "",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 534259,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.adobe.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.adobe.com/",
+      "vendor": "akamai",
+      "vendorEvidence": "header:akamai-cache-status",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 85321,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.ibm.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.ibm.com/au-en",
+      "vendor": "akamai",
+      "vendorEvidence": "header:x-akamai-transformed",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 200212,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.leboncoin.fr/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.leboncoin.fr/",
+      "vendor": "datadome",
+      "vendorEvidence": "header:x-datadome",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 395152,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.vinted.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.vinted.com/",
+      "vendor": "cloudflare",
+      "vendorEvidence": "header:cf-ray",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 2249267,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.footlocker.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.footlocker.com/",
+      "vendor": "unknown",
+      "vendorEvidence": "",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 1043363,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.hermes.com/us/en/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.hermes.com/us/en/",
+      "vendor": "cloudflare",
+      "vendorEvidence": "header:cf-ray",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 602288,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.rakuten.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.rakuten.com/",
+      "vendor": "unknown",
+      "vendorEvidence": "",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 1959220,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.seloger.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.seloger.com/",
+      "vendor": "unknown",
+      "vendorEvidence": "",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 543969,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.zillow.com/homes/",
+      "httpStatus": 403,
+      "finalUrl": "https://www.zillow.com/homes/",
+      "vendor": "perimeterx",
+      "vendorEvidence": "body-marker",
+      "walledNow": true,
+      "challengeMarkers": true,
+      "bytes": 5792,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.grubhub.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.grubhub.com/",
+      "vendor": "unknown",
+      "vendorEvidence": "",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 2852,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.shopify.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.shopify.com/",
+      "vendor": "cloudflare",
+      "vendorEvidence": "header:cf-ray",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 422140,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.fiverr.com/",
+      "httpStatus": 403,
+      "finalUrl": "https://www.fiverr.com/",
+      "vendor": "cloudflare",
+      "vendorEvidence": "header:cf-ray",
+      "walledNow": true,
+      "challengeMarkers": true,
+      "bytes": 36018,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.wellsfargo.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.wellsfargo.com/",
+      "vendor": "akamai",
+      "vendorEvidence": "header:x-akamai-transformed",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 125909,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.similarweb.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.similarweb.com/",
+      "vendor": "aws_waf",
+      "vendorEvidence": "body-marker",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 926515,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.nseindia.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.nseindia.com/",
+      "vendor": "akamai",
+      "vendorEvidence": "header:akamai-grn",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 171679,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.imdb.com/",
+      "httpStatus": 202,
+      "finalUrl": "https://www.imdb.com/",
+      "vendor": "aws_waf",
+      "vendorEvidence": "body-marker",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 2001,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.producthunt.com/",
+      "httpStatus": 403,
+      "finalUrl": "https://www.producthunt.com/",
+      "vendor": "cloudflare",
+      "vendorEvidence": "header:cf-ray",
+      "walledNow": true,
+      "challengeMarkers": true,
+      "bytes": 5687,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.reuters.com/technology/",
+      "httpStatus": 401,
+      "finalUrl": "https://www.reuters.com/technology/",
+      "vendor": "datadome",
+      "vendorEvidence": "header:x-datadome",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 774,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.etsy.com/",
+      "httpStatus": 403,
+      "finalUrl": "https://www.etsy.com/",
+      "vendor": "datadome",
+      "vendorEvidence": "header:x-datadome",
+      "walledNow": true,
+      "challengeMarkers": false,
+      "bytes": 779,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://example.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://example.com/",
+      "vendor": "cloudflare",
+      "vendorEvidence": "header:cf-ray",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 559,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Main_Page",
+      "httpStatus": 200,
+      "finalUrl": "https://en.wikipedia.org/wiki/Main_Page",
+      "vendor": "unknown",
+      "vendorEvidence": "",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 253507,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/",
+      "httpStatus": 200,
+      "finalUrl": "https://developer.mozilla.org/en-US/",
+      "vendor": "unknown",
+      "vendorEvidence": "",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 121573,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://docs.python.org/3/",
+      "httpStatus": 200,
+      "finalUrl": "https://docs.python.org/3/",
+      "vendor": "unknown",
+      "vendorEvidence": "",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 18823,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://github.com/",
+      "httpStatus": 200,
+      "finalUrl": "https://github.com/",
+      "vendor": "unknown",
+      "vendorEvidence": "",
+      "walledNow": false,
+      "challengeMarkers": false,
+      "bytes": 564800,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    },
+    {
+      "url": "https://www.npmjs.com/",
+      "httpStatus": 403,
+      "finalUrl": "https://www.npmjs.com/",
+      "vendor": "cloudflare",
+      "vendorEvidence": "header:cf-ray",
+      "walledNow": true,
+      "challengeMarkers": true,
+      "bytes": 5745,
+      "verifiedAt": "2026-07-03T03:39:28.953Z"
+    }
+  ],
+  "byVendor": {
+    "cloudflare": 17,
+    "perimeterx": 2,
+    "datadome": 4,
+    "imperva": 1,
+    "f5_big_ip": 4,
+    "akamai": 13,
+    "unknown": 9,
+    "aws_waf": 2
+  },
+  "walledByVendor": {
+    "cloudflare": 7,
+    "perimeterx": 2,
+    "datadome": 2,
+    "imperva": 1,
+    "akamai": 2
+  }
+}

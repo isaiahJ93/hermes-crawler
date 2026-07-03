@@ -1,0 +1,440 @@
+{
+  "byVendor": {
+    "cloudflare": {
+      "n": 17,
+      "nativeAcq": 13,
+      "walled": 7,
+      "honestDetect": 3
+    },
+    "perimeterx": {
+      "n": 2,
+      "nativeAcq": 2,
+      "walled": 2,
+      "honestDetect": 0
+    },
+    "datadome": {
+      "n": 4,
+      "nativeAcq": 0,
+      "walled": 2,
+      "honestDetect": 4
+    },
+    "imperva": {
+      "n": 1,
+      "nativeAcq": 0,
+      "walled": 1,
+      "honestDetect": 1
+    },
+    "f5_big_ip": {
+      "n": 4,
+      "nativeAcq": 4,
+      "walled": 0,
+      "honestDetect": 0
+    },
+    "akamai": {
+      "n": 13,
+      "nativeAcq": 11,
+      "walled": 2,
+      "honestDetect": 0
+    },
+    "aws_waf": {
+      "n": 2,
+      "nativeAcq": 2,
+      "walled": 0,
+      "honestDetect": 0
+    }
+  },
+  "results": [
+    {
+      "url": "https://www.g2.com/",
+      "vendor": "cloudflare",
+      "walledProbe": true,
+      "status": "failed",
+      "native": false,
+      "botChallenge": true,
+      "textLen": 0,
+      "err": "empty_content"
+    },
+    {
+      "url": "https://www.indeed.com/",
+      "vendor": "cloudflare",
+      "walledProbe": true,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 1939
+    },
+    {
+      "url": "https://www.glassdoor.com/index.htm",
+      "vendor": "cloudflare",
+      "walledProbe": true,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 5170
+    },
+    {
+      "url": "https://www.zillow.com/",
+      "vendor": "perimeterx",
+      "walledProbe": true,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 4586
+    },
+    {
+      "url": "https://www.crunchbase.com/",
+      "vendor": "cloudflare",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 22450
+    },
+    {
+      "url": "https://www.yelp.com/",
+      "vendor": "datadome",
+      "walledProbe": true,
+      "status": "failed",
+      "native": false,
+      "botChallenge": true,
+      "textLen": 0,
+      "err": "empty_content"
+    },
+    {
+      "url": "https://www.upwork.com/",
+      "vendor": "cloudflare",
+      "walledProbe": true,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 12445
+    },
+    {
+      "url": "https://www.patreon.com/",
+      "vendor": "cloudflare",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 2215
+    },
+    {
+      "url": "https://discord.com/",
+      "vendor": "cloudflare",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 1693
+    },
+    {
+      "url": "https://www.cloudflare.com/",
+      "vendor": "cloudflare",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 6334
+    },
+    {
+      "url": "https://www.digitalocean.com/",
+      "vendor": "cloudflare",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 4936
+    },
+    {
+      "url": "https://tenders.etimad.sa/Tender/AllTendersForVisitor",
+      "vendor": "imperva",
+      "walledProbe": true,
+      "status": "partial",
+      "native": false,
+      "botChallenge": true,
+      "textLen": 218
+    },
+    {
+      "url": "https://www.adnoc.ae/",
+      "vendor": "f5_big_ip",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 37879
+    },
+    {
+      "url": "https://www.moj.gov.sa/en",
+      "vendor": "f5_big_ip",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 610
+    },
+    {
+      "url": "https://www.tv5monde.com/",
+      "vendor": "akamai",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 5722
+    },
+    {
+      "url": "https://www.samsung.com/",
+      "vendor": "akamai",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 2602
+    },
+    {
+      "url": "https://www.adgpg.gov.ae/en/For-Suppliers/Public-Tenders",
+      "vendor": "f5_big_ip",
+      "walledProbe": false,
+      "status": "partial",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 291
+    },
+    {
+      "url": "https://www.dib.ae/",
+      "vendor": "f5_big_ip",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 7374
+    },
+    {
+      "url": "https://www.emiratesnbd.com/en",
+      "vendor": "cloudflare",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 5679
+    },
+    {
+      "url": "https://www.nike.com/",
+      "vendor": "akamai",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 2671
+    },
+    {
+      "url": "https://www.walmart.com/",
+      "vendor": "akamai",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 1959
+    },
+    {
+      "url": "https://www.bestbuy.com/",
+      "vendor": "akamai",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 687
+    },
+    {
+      "url": "https://www.homedepot.com/",
+      "vendor": "akamai",
+      "walledProbe": true,
+      "status": "partial",
+      "native": false,
+      "botChallenge": false,
+      "textLen": 195
+    },
+    {
+      "url": "https://www.ups.com/",
+      "vendor": "akamai",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 5075
+    },
+    {
+      "url": "https://www.delta.com/",
+      "vendor": "akamai",
+      "walledProbe": false,
+      "status": "partial",
+      "native": false,
+      "botChallenge": false,
+      "textLen": 102
+    },
+    {
+      "url": "https://www.marriott.com/",
+      "vendor": "akamai",
+      "walledProbe": true,
+      "status": "partial",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 206
+    },
+    {
+      "url": "https://www.adobe.com/",
+      "vendor": "akamai",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 11429
+    },
+    {
+      "url": "https://www.ibm.com/",
+      "vendor": "akamai",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 7416
+    },
+    {
+      "url": "https://www.leboncoin.fr/",
+      "vendor": "datadome",
+      "walledProbe": false,
+      "status": "failed",
+      "native": false,
+      "botChallenge": true,
+      "textLen": 0,
+      "err": "empty_content"
+    },
+    {
+      "url": "https://www.vinted.com/",
+      "vendor": "cloudflare",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 1917
+    },
+    {
+      "url": "https://www.hermes.com/us/en/",
+      "vendor": "cloudflare",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 1090
+    },
+    {
+      "url": "https://www.zillow.com/homes/",
+      "vendor": "perimeterx",
+      "walledProbe": true,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 639
+    },
+    {
+      "url": "https://www.shopify.com/",
+      "vendor": "cloudflare",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 3385
+    },
+    {
+      "url": "https://www.fiverr.com/",
+      "vendor": "cloudflare",
+      "walledProbe": true,
+      "status": "partial",
+      "native": false,
+      "botChallenge": true,
+      "textLen": 586
+    },
+    {
+      "url": "https://www.wellsfargo.com/",
+      "vendor": "akamai",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 9806
+    },
+    {
+      "url": "https://www.similarweb.com/",
+      "vendor": "aws_waf",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 7268
+    },
+    {
+      "url": "https://www.nseindia.com/",
+      "vendor": "akamai",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 1292
+    },
+    {
+      "url": "https://www.imdb.com/",
+      "vendor": "aws_waf",
+      "walledProbe": false,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 7727
+    },
+    {
+      "url": "https://www.producthunt.com/",
+      "vendor": "cloudflare",
+      "walledProbe": true,
+      "status": "partial",
+      "native": false,
+      "botChallenge": true,
+      "textLen": 258
+    },
+    {
+      "url": "https://www.reuters.com/technology/",
+      "vendor": "datadome",
+      "walledProbe": false,
+      "status": "failed",
+      "native": false,
+      "botChallenge": true,
+      "textLen": 0,
+      "err": "empty_content"
+    },
+    {
+      "url": "https://www.etsy.com/",
+      "vendor": "datadome",
+      "walledProbe": true,
+      "status": "failed",
+      "native": false,
+      "botChallenge": true,
+      "textLen": 0,
+      "err": "empty_content"
+    },
+    {
+      "url": "https://example.com/",
+      "vendor": "cloudflare",
+      "walledProbe": false,
+      "status": "partial",
+      "native": false,
+      "botChallenge": false,
+      "textLen": 125
+    },
+    {
+      "url": "https://www.npmjs.com/",
+      "vendor": "cloudflare",
+      "walledProbe": true,
+      "status": "success",
+      "native": true,
+      "botChallenge": false,
+      "textLen": 874
+    }
+  ]
+}
