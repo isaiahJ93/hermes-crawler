@@ -10,6 +10,11 @@ export type ExtractionMethod =
   | "playwright"
   | "pdf"
   | "docx"
+  | "xlsx" // spreadsheet (Phase 4 WS3)
+  | "json" // non-HTML structured/text (Phase 4 WS1)
+  | "xml"
+  | "csv"
+  | "text"
   | "firecrawl" // approved fallback provider (WS6 Stage E) — never a native path
   | "none";
 

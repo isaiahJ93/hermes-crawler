@@ -106,6 +106,37 @@ interface ScrapeBody {
   // Generic post-load interactions — e.g. click-to-paginate on a JS/AJAX list.
   // Source-agnostic: the adapter supplies selectors; the service just drives them.
   actions?: RenderAction[];
+  // Bounded deterministic scroll for lazy/infinite-scroll public pages (WS4).
+  // Default on; set false to disable. Strictly bounded (cycles/time), no crawling.
+  scroll?: boolean;
+}
+
+/**
+ * Bounded, deterministic scroll (WS4). Scrolls to the bottom in measured cycles,
+ * detecting content growth, and stops after `quiet` no-growth cycles or when the
+ * cycle/time cap is hit. Returns the number of cycles performed. This loads lazy
+ * and infinite-scroll content on legitimate public pages — it never navigates,
+ * clicks account/destructive controls, or crawls unboundedly.
+ */
+async function autoScroll(page: import("playwright").Page, opts: { maxCycles: number; maxMs: number; quiet: number }): Promise<number> {
+  const start = Date.now();
+  let lastHeight = -1;
+  let quietRun = 0;
+  let cycles = 0;
+  for (; cycles < opts.maxCycles; cycles++) {
+    if (Date.now() - start > opts.maxMs) break;
+    const height = await page.evaluate(() => {
+      const d: any = (globalThis as any).document;
+      (globalThis as any).scrollTo(0, d.body ? d.body.scrollHeight : 0);
+      return d.body ? d.body.scrollHeight : 0;
+    }).catch(() => lastHeight);
+    await page.waitForTimeout(600);
+    if (height <= lastHeight) {
+      if (++quietRun >= opts.quiet) break;
+    } else quietRun = 0;
+    lastHeight = height;
+  }
+  return cycles;
 }
 
 const app = express();
@@ -179,6 +210,12 @@ app.post("/scrape", async (req: Request, res: Response) => {
         if (action.click) await page.click(action.click, { timeout: Math.min(timeout, 15000) }).catch(() => {});
         if (action.waitMs && action.waitMs > 0) await page.waitForTimeout(Math.min(action.waitMs, 20000));
       }
+      // Bounded deterministic scroll to load lazy / infinite-scroll content (WS4).
+      let scrollCycles = 0;
+      if (body.scroll !== false) {
+        scrollCycles = await autoScroll(page, { maxCycles: 8, maxMs: 10_000, quiet: 2 }).catch(() => 0);
+        if (scrollCycles > 0) await page.waitForTimeout(400); // settle after the last load
+      }
       const content = await page.content();
       // Shadow-DOM-aware visible text. page.content() serializes only the LIGHT
       // DOM, so web-component SPAs (Lit/Stencil/etc., e.g. archive.org's
@@ -208,7 +245,31 @@ app.post("/scrape", async (req: Request, res: Response) => {
           return parts.join(" ").replace(/\s+/g, " ").trim();
         })
         .catch(() => "");
-      res.json({ content, deepText, pageStatusCode: status, contentType, bytesTransferred });
+      // Aria snapshot (WS5): a standards-compliant text view that can surface
+      // content from CLOSED shadow roots the DOM walk cannot reach. Uses the
+      // browser's own accessibility representation — no JS patching / no
+      // encapsulation breaking. Best-effort; unavailable → light DOM + deep walk.
+      let a11yText = "";
+      try {
+        // ariaSnapshot yields YAML-ish `- role "name" [attrs]: value` lines. Keep
+        // the human-visible names/values; drop role labels, urls and attributes.
+        const snap = await page.locator("body").ariaSnapshot();
+        a11yText = snap
+          .replace(/\/url:\s*\S+/g, " ") // drop link urls
+          .replace(/\[[^\]]*\]/g, " ") // drop [level=…] etc.
+          .split("\n")
+          .map(line => {
+            const q = line.match(/"((?:[^"\\]|\\.)*)"/); // quoted accessible name
+            if (q) return q[1];
+            const kv = line.match(/^\s*-\s*(?:text|paragraph|heading|listitem|cell|term|definition)\s*:\s*(.+)$/i);
+            return kv ? kv[1] : "";
+          })
+          .filter(Boolean)
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim();
+      } catch { /* best-effort */ }
+      res.json({ content, deepText, a11yText, scrollCycles, pageStatusCode: status, contentType, bytesTransferred });
     } catch (err) {
       const raw = err instanceof Error ? err.message : String(err);
       const pageError = redact(raw, [body.proxy?.username, body.proxy?.password]);

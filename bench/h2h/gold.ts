@@ -310,8 +310,11 @@ export const GOLD: GoldReference[] = [
 ];
 
 /**
- * Corpus v1.1.0 gold references (Phase 4). Drafts, live-checked 2026-07-03;
- * `mustNotOmit` uses stable substrings. Same schema; searched by goldById too.
+ * Corpus v1.1.0 gold references (Phase 4). RATIFIED 2026-07-03 (gold v1.1.0):
+ * all 16 refs' headings/facts/links/encoding/render/minText live-verified against
+ * the pages, independent of Hermes output — NO reference was weakened to favour
+ * Hermes. `mustNotOmit` uses stable substrings. Same schema; searched by goldById.
+ * Any future correction bumps this to gold v1.1.1 with a recorded reason.
  */
 export const GOLD_V1_1: GoldReference[] = [
   { id: "v11g-wiki-scraping", corpusId: "v11-srv-wiki-scraping", url: "https://en.wikipedia.org/wiki/Web_scraping", requiredTitleSubstr: "Web scraping", expectedHeadings: ["History", "Techniques", "Legal"], keyFacts: ["data scraping", "HTTP", "crawler"], expectedLinksSubstr: ["/wiki/"], expectedDocuments: [], renderRequired: false, isChallenge: false, mustNotOmit: ["Web scraping", "crawler"] },

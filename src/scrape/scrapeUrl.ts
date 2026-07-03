@@ -10,6 +10,8 @@ import { extractDocx } from "./engines/docx";
 import { assessHtmlSufficiency, MIN_SUFFICIENT_TEXT } from "./quality";
 import { looksLikeBotChallenge } from "./challenge";
 import { classifyDocumentBytes, verdictToError, type DocKind, type DocSignatureVerdict } from "./docSignature";
+import { extractXlsx } from "./engines/xlsx";
+import { detectNonHtml, extractNonHtml, type NonHtmlDetection } from "./engines/nonhtml";
 import { extractFromHtml } from "./extract";
 import { contentHash, discoverDocuments } from "./output";
 import { proxyLadder, isBlockSignal, type ProxyTier } from "../proxy/ladder";
@@ -24,7 +26,7 @@ import type {
   ScrapeStatus,
 } from "../types";
 
-type DocType = "pdf" | "docx" | "other-doc" | "html";
+type DocType = "pdf" | "docx" | "xlsx" | "other-doc" | "html";
 
 const OTHER_DOC_EXT = ["doc", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "rtf"];
 
@@ -43,6 +45,7 @@ function detectDocType(contentType: string | undefined, url: string): DocType {
   const ext = extFromUrl(url);
   if (c.includes("application/pdf") || ext === "pdf") return "pdf";
   if (ext === "docx" || c.includes("wordprocessingml")) return "docx";
+  if (ext === "xlsx" || c.includes("spreadsheetml")) return "xlsx";
   if (
     OTHER_DOC_EXT.includes(ext) ||
     c.includes("officedocument") ||
@@ -282,6 +285,48 @@ function emptyDiag(proxyMode: PageDiagnostics["proxyMode"], retryCount: number):
   return { fetchMode: "skipped", renderMode: "none", proxyMode, bytesTransferred: 0, retryCount, extractionSize: 0, markdownSize: 0 };
 }
 
+/**
+ * Extract a meta-refresh / Refresh-header redirect target from a thin HTML shell.
+ * Returns an absolute URL to follow, or undefined. Only fires when the body has
+ * little real content (a genuine redirect page, not a page that merely contains
+ * a refresh tag alongside content).
+ */
+function metaRefreshTarget(html: string, headerRefresh: string | undefined, baseUrl: string): string | undefined {
+  const fromHeader = headerRefresh?.match(/url\s*=\s*(.+)\s*$/i)?.[1]?.trim();
+  const fromMeta = html.slice(0, 4096).match(/<meta[^>]*http-equiv=["']?refresh["']?[^>]*content=["']?\s*\d+\s*;\s*url\s*=\s*([^"'>\s]+)/i)?.[1]?.trim();
+  const target = fromHeader || fromMeta;
+  if (!target) return undefined;
+  try {
+    return new URL(target, baseUrl).href;
+  } catch {
+    return undefined;
+  }
+}
+
+async function followMetaRefresh(raw: RawFetch, url: URL, options: ScrapeOptions, proxy: ProxyTier, diag: PageDiagnostics, l: Logger): Promise<RawFetch> {
+  const seen = new Set<string>([url.href]);
+  let cur = raw;
+  for (let hop = 0; hop < 2; hop++) {
+    const ct = (cur.contentType ?? "").toLowerCase();
+    if (!ct.includes("html") && ct !== "") break; // only HTML can carry a meta refresh
+    const html = decodeHtml(cur);
+    const bodyText = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    if (bodyText.length > MIN_SUFFICIENT_TEXT) break; // has real content → not a redirect shell
+    const target = metaRefreshTarget(html, undefined, cur.finalUrl ?? url.href);
+    if (!target || seen.has(target)) break;
+    seen.add(target);
+    try {
+      const next = await rawFetch(target, options, config.MAX_DOCUMENT_BYTES, proxy);
+      diag.bytesTransferred += next.bytes.length;
+      l.info("meta-refresh followed", { from: cur.finalUrl ?? url.href, to: target });
+      cur = { ...next, finalUrl: next.finalUrl ?? target };
+    } catch {
+      break; // keep the shell; downstream will classify honestly
+    }
+  }
+  return cur;
+}
+
 /** One attempt at a given proxy rung: HTTP-first fetch → content-quality render. */
 async function attemptScrape(
   url: URL,
@@ -319,6 +364,10 @@ async function attemptScrape(
   if (raw) {
     diag.fetchMode = "fetch";
     diag.bytesTransferred += raw.bytes.length;
+    // Meta-refresh / Refresh-header following (WS8): a page that is essentially a
+    // client-side redirect shell (e.g. expressjs.com → /en/) is not followed by
+    // HTTP clients. Follow it, bounded to a couple of hops, when the body is thin.
+    raw = await followMetaRefresh(raw, url, options, proxy, diag, l);
   }
 
   // If the cheap fetch failed outright, try the render engine as a fallback.
@@ -347,6 +396,15 @@ async function attemptScrape(
   const docType = detectDocType(raw.contentType, url.href);
   if (docType === "pdf") return finishPdf(result, url, raw, stampMs, l);
   if (docType === "docx") return finishDocx(result, url, raw, stampMs, l);
+  if (docType === "xlsx") return finishXlsx(result, url, raw, stampMs, l);
+
+  // --- Route: non-HTML structured/text (JSON/XML/CSV/plain text) ---
+  // Handled directly, NEVER rendered. Detection uses Content-Type + a content
+  // signature so a wrong Content-Type is recovered (WS1).
+  if (docType !== "other-doc") {
+    const nh = detectNonHtml(raw.contentType, raw.bytes, url.href);
+    if (nh.kind) return finishNonHtml(result, url, raw, stampMs, l, nh);
+  }
 
   // --- Route: other document (legacy office formats — no JS path) ---
   if (docType === "other-doc") {
@@ -430,25 +488,12 @@ async function finishHtml(
   ctx: FinishHtmlCtx,
 ): Promise<ScrapeResult> {
   const baseUrl = ctx.finalUrl ?? url.href;
-  const extraction = extractFromHtml(html, baseUrl, ctx.options);
+  // The ensemble (WS2) receives the render's shadow-DOM deep text and uses it as
+  // one candidate when main-content is thin (web-component SPAs). It only diverges
+  // from the default main-content path on thin pages, so working pages don't move.
+  const extraction = extractFromHtml(html, baseUrl, ctx.options, ctx.deepText);
   const rawHtmlPath = await persistRaw(url.href, ".html", html, ctx.stampMs).catch(() => undefined);
-
-  // Shadow-DOM fallback: web-component SPAs (e.g. Lit/Stencil) render into shadow
-  // roots that page.content() does not serialize, so light-DOM extraction is
-  // empty even though the browser shows content. When that happens AND the render
-  // captured shadow-DOM text, use it (as plain text) rather than report empty.
-  let usedShadowText = false;
-  if (
-    extraction.cleanedText.trim().length < MIN_SUFFICIENT_TEXT &&
-    !looksLikeBotChallenge(html) &&
-    ctx.deepText &&
-    ctx.deepText.trim().length >= MIN_SUFFICIENT_TEXT
-  ) {
-    const dt = ctx.deepText.trim();
-    extraction.cleanedText = dt;
-    extraction.cleanedMarkdown = dt;
-    usedShadowText = true;
-  }
+  const usedShadowText = extraction.extractor === "shadow_deeptext";
 
   const hasContent =
     extraction.cleanedMarkdown.trim().length > 0 || extraction.cleanedText.length > 0;
@@ -514,6 +559,7 @@ async function finishHtml(
       ...extraction.metadata,
       ...(challenged ? { botChallenge: true } : {}),
       ...(usedShadowText ? { shadowDomTextFallback: true } : {}),
+      ...(extraction.extractor && extraction.extractor !== "main" ? { extractorWon: extraction.extractor } : {}),
     },
   };
 }
@@ -605,6 +651,56 @@ async function finishNonDocument(
       rendered: false,
       fetchedAt: new Date(stampMs).toISOString(),
     },
+  };
+}
+
+/** XLSX workbook → table markdown + structured sheets (WS3). */
+async function finishXlsx(result: ScrapeResult, url: URL, raw: RawFetch, stampMs: number, l: Logger): Promise<ScrapeResult> {
+  const sig = classifyDocumentBytes(raw.bytes, "docx", raw.statusCode, raw.contentType); // xlsx shares the ZIP signature
+  if (sig.kind !== "valid") return finishNonDocument(result, url, raw, stampMs, l, "docx", sig);
+  const rawHtmlPath = await persistRaw(url.href, ".xlsx", raw.bytes, stampMs).catch(() => undefined);
+  const ex = extractXlsx(raw.bytes);
+  const status: ScrapeStatus = ex.status === "text_extracted" ? "success" : ex.status === "failed" || ex.status === "unsupported" ? "failed" : "partial";
+  l.info("xlsx finished", { documentStatus: ex.status, sheets: ex.sheets?.length });
+  return {
+    ...result,
+    cleanedMarkdown: ex.markdown,
+    cleanedText: ex.text,
+    rawHtmlPath,
+    extractedLinks: [],
+    discoveredDocuments: [],
+    contentHash: contentHash(ex.markdown, ex.text),
+    extractionMethod: "xlsx",
+    rendered: false,
+    status,
+    error: ex.status === "failed" ? { code: "xlsx_extraction_failed", message: ex.note ?? "XLSX extraction failed" } : undefined,
+    documentStatus: ex.status,
+    metadata: { ...(ex.metadata ?? {}), ...(ex.note ? { note: ex.note } : {}) },
+    provenance: { sourceUrl: result.sourceUrl, finalUrl: raw.finalUrl, engine: "xlsx", httpStatus: raw.statusCode, contentType: raw.contentType, proxyUsed: raw.proxyUsed, rendered: false, fetchedAt: new Date(stampMs).toISOString() },
+  };
+}
+
+/** JSON/XML/CSV/plain-text resource → normalized text, no render (WS1). */
+async function finishNonHtml(result: ScrapeResult, url: URL, raw: RawFetch, stampMs: number, l: Logger, nh: NonHtmlDetection): Promise<ScrapeResult> {
+  const ex = await extractNonHtml(nh.kind!, raw.bytes, raw.contentType);
+  const engineOf: Record<string, ExtractionMethod> = { json: "json", xml: "xml", csv: "csv", text: "text" };
+  const hasContent = (ex.text?.trim().length ?? 0) > 0;
+  l.info("non-html finished", { kind: nh.kind, detectedMime: nh.detectedMime, bySignature: nh.bySignature, chars: ex.text.length });
+  return {
+    ...result,
+    cleanedMarkdown: ex.markdown,
+    cleanedText: ex.text,
+    rawHtmlPath: await persistRaw(url.href, `.${nh.kind}`, raw.bytes, stampMs).catch(() => undefined),
+    extractedLinks: [],
+    discoveredDocuments: [],
+    contentHash: contentHash(ex.markdown, ex.text),
+    extractionMethod: engineOf[nh.kind!]!,
+    rendered: false,
+    status: hasContent ? "success" : "failed",
+    error: hasContent ? undefined : { code: "empty_content", message: `empty ${nh.kind} resource` },
+    documentStatus: undefined,
+    metadata: { ...ex.metadata, ...(ex.note ? { note: ex.note } : {}), rawMime: raw.contentType, detectedMime: nh.detectedMime, mimeBySignature: nh.bySignature, routingDecision: `non_html:${nh.kind}` },
+    provenance: { sourceUrl: result.sourceUrl, finalUrl: raw.finalUrl, engine: engineOf[nh.kind!]!, httpStatus: raw.statusCode, contentType: raw.contentType, proxyUsed: raw.proxyUsed, rendered: false, fetchedAt: new Date(stampMs).toISOString() },
   };
 }
 

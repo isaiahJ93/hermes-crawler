@@ -114,6 +114,8 @@ export async function renderFetch(
   const json = (await res.json()) as {
     content?: string;
     deepText?: string;
+    a11yText?: string;
+    scrollCycles?: number;
     pageStatusCode?: number;
     contentType?: string;
     pageError?: string;
@@ -132,7 +134,10 @@ export async function renderFetch(
     statusCode: json.pageStatusCode ?? 200,
     contentType: json.contentType,
     html: json.content,
-    deepText: typeof json.deepText === "string" ? json.deepText : undefined,
+    // Deep text used as an ensemble candidate for web-component SPAs: the richer
+    // of the shadow-DOM walk (open roots) and the accessibility tree (can reach
+    // closed roots). Both are standards-compliant; neither breaks encapsulation.
+    deepText: [json.deepText, json.a11yText].filter((s): s is string => typeof s === "string").sort((a, b) => b.length - a.length)[0],
     proxyUsed: !!proxy?.server,
     bytesTransferred: json.bytesTransferred ?? 0,
   };

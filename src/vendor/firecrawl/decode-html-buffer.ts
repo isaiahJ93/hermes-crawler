@@ -14,9 +14,21 @@ export function decodeHtmlBuffer(
 ): {
   text: string;
   charset?: string;
-  charsetSource?: "header" | "meta";
+  charsetSource?: "header" | "meta" | "bom";
   decodeError?: unknown;
 } {
+  // BOM detection (Phase 4 WS6): a byte-order mark is authoritative over any
+  // declared charset. UTF-8/UTF-16 BOMs are stripped by TextDecoder.
+  if (buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) {
+    return { text: new TextDecoder("utf-8").decode(buf), charset: "utf-8", charsetSource: "bom" };
+  }
+  if (buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe) {
+    try { return { text: new TextDecoder("utf-16le").decode(buf), charset: "utf-16le", charsetSource: "bom" }; } catch { /* fall through */ }
+  }
+  if (buf.length >= 2 && buf[0] === 0xfe && buf[1] === 0xff) {
+    try { return { text: new TextDecoder("utf-16be").decode(buf), charset: "utf-16be", charsetSource: "bom" }; } catch { /* fall through */ }
+  }
+
   const text = buf.toString("utf8");
 
   const headerCharset = (contentType?.match(
