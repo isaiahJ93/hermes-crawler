@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Vaultry Hermes self-hosted crawler — Phase 1 scrape(url) vertical slice. Lifts Firecrawl's extraction core (AGPL, see src/vendor/firecrawl/NOTICE) behind a lean HTTP-first orchestrator.",
+  "description": "Vaultry Hermes self-hosted crawler \u2014 Phase 1 scrape(url) vertical slice. Lifts Firecrawl's extraction core (AGPL, see src/vendor/firecrawl/NOTICE) behind a lean HTTP-first orchestrator.",
   "license": "AGPL-3.0-only",
   "engines": {
     "node": ">=20"
@@ -30,7 +30,8 @@
     "realhost": "bash scripts/realhost-verify.sh",
     "test": "vitest run",
     "test:unit": "vitest run test/unit",
-    "test:smoke": "vitest run test/smoke"
+    "test:smoke": "vitest run test/smoke",
+    "contracts:lint": "tsx scripts/contracts-lint.ts"
   },
   "dependencies": {
     "bullmq": "^5.34.0",
