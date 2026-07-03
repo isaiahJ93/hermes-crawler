@@ -22,6 +22,7 @@
     "h2h:matrix": "tsx scripts/h2h-matrix.ts",
     "h2h:diff": "tsx scripts/h2h-diff.ts",
     "wall:probe": "tsx scripts/wall-probe.ts",
+    "intel:bench": "tsx scripts/intel-bench.ts",
     "decodo:check": "tsx scripts/decodo-check.ts",
     "waf:measure": "tsx scripts/waf-measure.ts",
     "adapter": "tsx scripts/adapter-run.ts",
