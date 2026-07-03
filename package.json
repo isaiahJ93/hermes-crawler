@@ -35,7 +35,8 @@
     "reverify:gulf": "tsx scripts/reverify-sources.ts",
     "transform:gulf": "tsx scripts/transform-gulf-map.ts",
     "transform:adapter": "tsx scripts/transform-adapter.ts",
-    "team:model-lint": "tsx scripts/team-model-lint.ts"
+    "team:model-lint": "tsx scripts/team-model-lint.ts",
+    "leads": "tsx scripts/leads.ts"
   },
   "dependencies": {
     "bullmq": "^5.34.0",
