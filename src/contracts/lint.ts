@@ -119,15 +119,13 @@ function lintRequirementRules(req: Requirement, path: string, out: LintFinding[]
       message: `"${req.requiredCapability}" is not a well-formed cap.<category>.<name> id`,
     });
   }
-  // P4 — ICV/iktva jurisdiction discipline, checked across the row's text fields.
-  const text = [
-    req.requiredEvidenceType,
-    req.exactSourceWording,
-    req.mandatoryLanguage ?? "",
-    req.notes ?? "",
-  ]
-    .join(" ")
-    .toLowerCase();
+  // P4 — ICV/iktva jurisdiction discipline. Substance fields are always
+  // checked; `notes` (commentary) only counts on local_content requirements —
+  // a comparative aside like "not the same as Saudi iktva" on a legal-category
+  // row is disambiguation, not an iktva requirement.
+  const substance = [req.requiredEvidenceType, req.exactSourceWording, req.mandatoryLanguage ?? ""];
+  if (req.requirementCategory === "local_content") substance.push(req.notes ?? "");
+  const text = substance.join(" ").toLowerCase();
   const mentionsIcv = /\bicv\b/.test(text);
   const mentionsIktva = /\biktva\b/.test(text);
   if (mentionsIcv && mentionsIktva) {
