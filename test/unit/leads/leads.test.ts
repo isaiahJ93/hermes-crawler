@@ -394,3 +394,32 @@ describe("policies and propose-only boundary", () => {
     for (const k of Object.keys(p)) expect(allowed.has(k)).toBe(true);
   });
 });
+
+// ── Auditor round-1 regressions (live Codex QA findings, 2026-07-04) ─────────
+
+describe("auditor round-1 fixes", () => {
+  it("OHSAS 18001 / ISO 45001 count as HSE evidence (letter-order bug)", async () => {
+    const { analyseEvidenceGaps: gaps } = await import("../../../src/leads/engines/gaps");
+    const signals = gaps(profileOf({ certifications: ["OHSAS 18001"] }), ["certifications"], NOW);
+    expect(signals.find((s) => s.aspect === "hse_evidence")!.finding).toBe("publicly_evidenced");
+    const iso45 = gaps(profileOf({ certifications: ["ISO 45001:2018"] }), ["certifications"], NOW);
+    expect(iso45.find((s) => s.aspect === "hse_evidence")!.finding).toBe("publicly_evidenced");
+  });
+
+  it("certification extraction variants dedupe space-insensitively", async () => {
+    const { dedupeCertifications } = await import("../../../src/leads/engines/gaps");
+    expect(dedupeCertifications(["API 650", "API650", "ISO 9001"])).toEqual(["API 650", "ISO 9001"]);
+  });
+
+  it("whyThisLead never carries claims from unscored dimensions", () => {
+    const a = assessLead({
+      leadId: "lead.3", companyId: "company.thin",
+      profile: profileOf({ certifications: ["ISO 9001"] }), // no services, no references
+      missionSectors: ["construction"], missionGeographies: ["AE"],
+      matchedBuyerNames: [], matchedProjectNames: [], openOpportunityCount: 0,
+      triggers: [], gapSignals: [], provenance: [REF], now: NOW,
+    });
+    expect(a.icpFit.score).toBeLessThan(0.5);
+    expect(a.whyThisLead.join(" ")).not.toMatch(/service lines|project references/);
+  });
+});

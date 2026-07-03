@@ -70,11 +70,20 @@ function overlap(a: string[], b: string[]): string[] {
 export function assessLead(input: AssessmentInput): LeadAssessment {
   const p = input.profile;
 
+  const icpEvidence = p
+    ? [
+        ...(p.services.length > 0 ? [`${p.services.length} service lines`] : []),
+        ...(p.projectReferences.length > 0 ? [`${p.projectReferences.length} project references`] : []),
+        ...(p.certifications.length > 0 ? [`${p.certifications.length} certifications (self-declared on site)`] : []),
+      ]
+    : [];
   const icpFit = p
     ? dim(
         (p.services.length > 0 ? 0.4 : 0) + (p.projectReferences.length > 0 ? 0.3 : 0) + (p.certifications.length > 0 ? 0.3 : 0),
-        "ICP = supplier with real services, delivery references and certifications selling into complex buyer ecosystems",
-        [`services=${p.services.length}`, `references=${p.projectReferences.length}`, `certifications=${p.certifications.length}`],
+        icpEvidence.length > 0
+          ? `site-evidenced ICP signals: ${icpEvidence.join(", ")}`
+          : "no ICP signals extracted from the site (services/references/certifications all absent)",
+        icpEvidence,
         p.confidence,
         p.services.length === 0 ? ["service lines not visible on site"] : [],
       )
@@ -174,10 +183,13 @@ export function assessLead(input: AssessmentInput): LeadAssessment {
     contacts.length === 0 ? ["public contact path (human-assisted)"] : [],
   );
 
-  const officialRefs = input.provenance.filter((r) => r.sourceTier === "portal_sourced" || r.sourceTier === "document_sourced").length;
+  // Wording discipline (auditor round-1): portal/document tiers are "sourced",
+  // but a company's OWN site is self-declared — never described as buyer-official.
+  const buyerOfficialRefs = input.provenance.filter((r) => r.sourceTier === "portal_sourced").length;
+  const sourcedRefs = input.provenance.filter((r) => r.sourceTier === "portal_sourced" || r.sourceTier === "document_sourced").length;
   const sourceConfidence = dim(
-    input.provenance.length === 0 ? 0 : officialRefs / input.provenance.length,
-    `${officialRefs}/${input.provenance.length} provenance refs are official-tier`,
+    input.provenance.length === 0 ? 0 : sourcedRefs / input.provenance.length,
+    `${sourcedRefs}/${input.provenance.length} refs portal/document-sourced (${buyerOfficialRefs} buyer-portal; company-site refs are self-declared document tier)`,
     [],
     0.9,
   );
@@ -218,9 +230,14 @@ export function assessLead(input: AssessmentInput): LeadAssessment {
     triggerStrength, evidenceGapRelevance, crossBorderPotential, contactability,
     sourceConfidence, freshness,
     priorityBand: band,
+    // Only dimensions that actually scored may argue FOR the lead — a generic
+    // ICP descriptor over thin evidence is exactly what the auditor rejects.
     whyThisLead: [
-      icpFit.reason, sectorFit.reason, evidenceGapRelevance.reason,
-    ].filter((r) => !r.startsWith("no ")),
+      ...(icpFit.score >= 0.5 ? [icpFit.reason] : []),
+      ...(sectorFit.score >= 0.5 ? [sectorFit.reason] : []),
+      ...(evidenceGapRelevance.score >= 0.4 ? [evidenceGapRelevance.reason] : []),
+      ...(contactability.score >= 0.5 ? [contactability.reason] : []),
+    ],
     whyNow,
     disqualifiers,
     unresolvedQuestions: [

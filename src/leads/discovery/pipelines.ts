@@ -248,15 +248,24 @@ export function loadOperatorCatalogue(path: string): CompanyCandidate[] {
   const rows = parseCsv(readFileSync(path, "utf8").replace(/^﻿/, ""));
   const now = new Date().toISOString();
   return rows
-    .filter((r) => (r.domain ?? "").trim() !== "")
-    .map((r) => ({
-      name: (r.company_canonical_name ?? r.legal_entity_name ?? r.domain)!,
-      domain: r.domain!.trim().toLowerCase(),
-      provenance: {
-        sourceUrl: `file://${path}#${r.lead_id ?? r.domain}`,
-        retrievalTier: "headless_fetch" as const,
-        sourceTier: "operator_assumed" as const, // operator entry until re-verified
-        fetchedAt: now,
-      },
-    }));
+    .filter((r) => ((r.domain ?? r.website) ?? "").trim() !== "")
+    .map((r) => {
+      const domain = (r.domain ?? r.website)!
+        .trim()
+        .toLowerCase()
+        .replace(/^https?:\/\//, "")
+        .replace(/^www\./, "")
+        .split("/")[0]!;
+      return {
+        name: (r.company_canonical_name || r.company_name || r.legal_entity_name || domain)!,
+        domain,
+        linkedinUrl: r.linkedin_company_url?.trim() || undefined,
+        provenance: {
+          sourceUrl: `file://${path}#${r.lead_id ?? domain}`,
+          retrievalTier: "headless_fetch" as const,
+          sourceTier: "operator_assumed" as const, // operator entry until re-verified
+          fetchedAt: now,
+        },
+      };
+    });
 }

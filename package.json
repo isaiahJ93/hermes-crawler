@@ -37,7 +37,8 @@
     "transform:adapter": "tsx scripts/transform-adapter.ts",
     "team:model-lint": "tsx scripts/team-model-lint.ts",
     "leads": "tsx scripts/leads.ts",
-    "leads:eval": "tsx scripts/leads-eval.ts"
+    "leads:eval": "tsx scripts/leads-eval.ts",
+    "leads:pilot": "tsx scripts/leads-pilot.ts"
   },
   "dependencies": {
     "bullmq": "^5.34.0",

@@ -31,8 +31,25 @@ export interface EvidenceGapSignal {
 }
 
 const ISO_PATTERN = /\biso\s*\d{4,5}\b|\bohsas\b|\biatf\b/i;
-const HSE_PATTERN = /\bhse\b|\bhealth\s*(?:&|and)\s*safety\b|\bohs\b|\bosha[ds]?\b/i;
+// OHSAS 18001 / ISO 45001 ARE HSE certifications — auditor round-1 caught the
+// original pattern matching "OSHAS" (wrong letter order) but not "OHSAS".
+const HSE_PATTERN = /\bhse\b|\bhealth\s*(?:&|and)\s*safety\b|\bohs\b|\bohsas\b|\bosha[ds]?\b|\biso\s*45001\b/i;
 const LOCAL_CONTENT_PATTERN = /\bicv\b|\bin[- ]country value\b|\blocal content\b/i;
+
+/** Dedupe extraction variants ("API 650" vs "API650") space-insensitively,
+ *  keeping the first-seen form (auditor round-1 rework). */
+export function dedupeCertifications(certs: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const c of certs) {
+    const key = c.toLowerCase().replace(/\s+/g, "");
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(c.replace(/\s+/g, " ").trim());
+    }
+  }
+  return out;
+}
 
 export function analyseEvidenceGaps(
   profile: CompanyProfile,
@@ -50,8 +67,9 @@ export function analyseEvidenceGaps(
     fetchedAt: now,
   };
   const signals: EvidenceGapSignal[] = [];
+  const certifications = dedupeCertifications(profile.certifications);
 
-  const isoCerts = profile.certifications.filter((c) => ISO_PATTERN.test(c));
+  const isoCerts = certifications.filter((c) => ISO_PATTERN.test(c));
   signals.push(
     isoCerts.length > 0
       ? {
@@ -79,7 +97,7 @@ export function analyseEvidenceGaps(
   );
 
   const hseHits = [
-    ...profile.certifications.filter((c) => HSE_PATTERN.test(c)),
+    ...certifications.filter((c) => HSE_PATTERN.test(c)),
     ...profile.policies.filter((p) => HSE_PATTERN.test(p)),
   ];
   signals.push({
