@@ -31,7 +31,7 @@ import { resolveAndUpsertCompanies, type CompanyCandidate } from "../src/leads/g
 import { linkedInPolicy } from "../src/leads/discovery/linkedin";
 import { CoverageTracker } from "../src/leads/engines/coverage";
 import { activeTriggers, triggersFromEvents, triggersFromOpportunities } from "../src/leads/engines/triggers";
-import { analyseEvidenceGaps } from "../src/leads/engines/gaps";
+import { analyseEvidenceGaps, dedupeCertifications } from "../src/leads/engines/gaps";
 import { assessLead } from "../src/leads/engines/assessment";
 import { acceptAngles, generateAngles } from "../src/leads/engines/angles";
 import { contradictionScan, leadHardFailures } from "../src/leads/qa/gates";
@@ -167,6 +167,10 @@ async function main(): Promise<number> {
     const profile = enriched.profile;
     // One canonical id across package, assessment and angles (auditor round-1).
     profile.companyId = company.entityId;
+    // Dedupe extraction variants at the PACKAGE level too — round 2 caught the
+    // dedupe living only inside the gap analyser while company.certifications
+    // still carried "API 650"/"API650".
+    profile.certifications = dedupeCertifications(profile.certifications);
     coverage.set(`cov.company.${domain}`, "complete", `${profile.services.length} services, ${profile.certifications.length} certs`, now);
 
     // LinkedIn policy (public/operator-assisted only).

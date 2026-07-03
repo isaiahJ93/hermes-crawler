@@ -187,11 +187,17 @@ export function assessLead(input: AssessmentInput): LeadAssessment {
   // but a company's OWN site is self-declared — never described as buyer-official.
   const buyerOfficialRefs = input.provenance.filter((r) => r.sourceTier === "portal_sourced").length;
   const sourcedRefs = input.provenance.filter((r) => r.sourceTier === "portal_sourced" || r.sourceTier === "document_sourced").length;
+  // Calibration (auditor round-2): evidence resting ENTIRELY on company-
+  // controlled sources caps at 0.6 — corroboration needs at least one
+  // buyer-portal ref.
   const sourceConfidence = dim(
-    input.provenance.length === 0 ? 0 : sourcedRefs / input.provenance.length,
-    `${sourcedRefs}/${input.provenance.length} refs portal/document-sourced (${buyerOfficialRefs} buyer-portal; company-site refs are self-declared document tier)`,
+    input.provenance.length === 0
+      ? 0
+      : (sourcedRefs / input.provenance.length) * (buyerOfficialRefs > 0 ? 1 : 0.6),
+    `${sourcedRefs}/${input.provenance.length} refs portal/document-sourced (${buyerOfficialRefs} buyer-portal; company-site refs are self-declared document tier${buyerOfficialRefs === 0 ? "; capped 0.6 — no independent buyer-side corroboration" : ""})`,
     [],
     0.9,
+    buyerOfficialRefs === 0 ? ["buyer-portal corroboration of company claims"] : [],
   );
 
   const newest = input.provenance.map((r) => Date.parse(r.fetchedAt)).filter((n) => !Number.isNaN(n)).sort((a, b) => b - a)[0];
