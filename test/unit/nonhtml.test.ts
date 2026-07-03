@@ -25,6 +25,22 @@ describe("WS1 non-HTML MIME routing", () => {
     expect(detectNonHtml("text/html", b("<!DOCTYPE html><html><body>hi</body></html>"), "https://x").kind).toBeNull();
   });
 
+  it("does NOT hijack an HTML fragment served as text/html (regression: httpbingo/encoding/utf8)", () => {
+    // A text/html body starting with a bare tag (<h1>, <pre>, …) is HTML, not XML.
+    expect(detectNonHtml("text/html; charset=utf-8", b("<h1>Unicode Demo</h1><p>Taken from…</p><pre>…</pre>"), "https://httpbingo.org/encoding/utf8").kind).toBeNull();
+    expect(detectNonHtml("text/html", b("<p>hello</p>"), "https://x").kind).toBeNull();
+    // …but an unambiguous JSON body served as text/html IS still recovered.
+    const rec = detectNonHtml("text/html", b('{"a":1}'), "https://x/api");
+    expect(rec.kind).toBe("json");
+    expect(rec.bySignature).toBe(true);
+  });
+
+  it("XML detection requires a real XML signature, not any tag", () => {
+    expect(detectNonHtml(undefined, b("<h1>title</h1>"), "https://x").kind).not.toBe("xml"); // bare HTML tag
+    expect(detectNonHtml(undefined, b("<?xml version=\"1.0\"?><r/>"), "https://x").kind).toBe("xml");
+    expect(detectNonHtml(undefined, b("<rss version=\"2.0\"><channel/></rss>"), "https://x/feed").kind).toBe("xml");
+  });
+
   it("JSON → readable key/value + structured metadata (no render)", async () => {
     const ex = await extractNonHtml("json", b('{"type":"general","setup":"a?","punchline":"b."}'), "application/json");
     expect(ex.text).toContain("setup: a?");

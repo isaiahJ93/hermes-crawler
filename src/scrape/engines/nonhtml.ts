@@ -43,10 +43,13 @@ function looksLikeJson(h: string): boolean {
   return true;
 }
 function looksLikeXml(h: string): boolean {
-  return h.startsWith("<?xml") || /^<(?:rss|feed|note|slideshow|[a-z][\w:-]*)[\s>]/i.test(h) && !/^<!doctype html|^<html/i.test(h);
+  // Require a genuine XML signature — an <?xml declaration or a KNOWN XML root.
+  // A bare HTML tag (<h1>, <p>, …) must NOT be treated as XML (that hijacks HTML
+  // fragments served as text/html, e.g. httpbingo/encoding/utf8).
+  return h.startsWith("<?xml") || /^<(?:rss|feed|urlset|sitemapindex|note|slideshow|catalog|svg|kml|opml|channel)[\s>]/i.test(h);
 }
 function looksLikeHtml(h: string): boolean {
-  return /^<!doctype html|^<html[\s>]|^<head[\s>]/i.test(h);
+  return /^<!doctype html|^<html[\s>]|^<head[\s>]|^<h\d[\s>]|^<p[\s>]|^<div[\s>]|^<body[\s>]|^<ul[\s>]|^<table[\s>]/i.test(h);
 }
 
 /**
@@ -59,8 +62,15 @@ export function detectNonHtml(contentType: string | undefined, bytes: Buffer, ur
   const h = head(bytes);
   const ext = (url.split("?")[0]?.split(".").pop() ?? "").toLowerCase();
 
-  // Declared HTML that really is HTML → not our job.
-  if (CTYPE.html.test(ct) && looksLikeHtml(h)) return { kind: null, detectedMime: "text/html", bySignature: false };
+  // Declared HTML is authoritative for markup: an HTML page is HTML even if its
+  // body starts with a bare tag (<h1>, <pre>, …). The ONLY recovery permitted from
+  // text/html is an UNAMBIGUOUS JSON body (starts with { or [) — a common
+  // misconfiguration. XML is never recovered from text/html (bare tags collide
+  // with HTML fragments, e.g. httpbingo/encoding/utf8).
+  if (CTYPE.html.test(ct)) {
+    if (looksLikeJson(h)) return { kind: "json", detectedMime: "application/json", bySignature: true };
+    return { kind: null, detectedMime: "text/html", bySignature: false };
+  }
 
   if (CTYPE.json.test(ct)) return { kind: "json", detectedMime: "application/json", bySignature: false };
   if (CTYPE.xml.test(ct)) return { kind: "xml", detectedMime: "application/xml", bySignature: false };
