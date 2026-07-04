@@ -79,3 +79,59 @@ export function classifyNormalized(
 
   return { rawChanged, normalizedChanged, fieldChanged, changedFields, classification };
 }
+
+// ── Phase-8 Move 13 — source-specific structured-field profiles ─────────────
+//
+// Continues reducing false material changes: per-source structured-field
+// profiles + extra suppression patterns, while KEEPING injected real changes
+// detectable (recall preserved, regression-covered).
+
+export interface StructuredFieldProfile {
+  sourceId: string;
+  // Which structured fields this source actually exposes (the meaningful ones).
+  trackedFields: Array<(typeof STRUCTURED_FIELDS)[number]>;
+  // Extra dynamic-noise regexes specific to this source's template.
+  extraNoise: RegExp[];
+}
+
+export function defaultStructuredProfile(sourceId: string, over: Partial<StructuredFieldProfile> = {}): StructuredFieldProfile {
+  return {
+    sourceId,
+    trackedFields: ["tenderStatus", "deadline", "awardee", "projectStage", "category", "lot", "documentVersion", "amendmentNumber", "registrationStatus", "prequalificationStatus", "awardValue"],
+    extraNoise: [/\bref\s*[:#]\s*[a-z0-9\-]+/gi, /\bpage \d+ of \d+\b/gi],
+    ...over,
+  };
+}
+
+export interface StructuredCycleResult {
+  sourceId: string;
+  rawChanged: boolean;
+  normalizedChanged: boolean;
+  trackedFieldChanged: boolean;
+  changedFields: string[];
+  classification: "unchanged" | "cosmetic" | "material";
+  falseMaterialSuppressed: boolean; // raw said material, structured says cosmetic
+}
+
+/** Classify using a source's structured-field profile: material ONLY if a
+ *  TRACKED field changed or the normalized meaningful hash changed. */
+export function classifyStructured(
+  profile: StructuredFieldProfile,
+  prev: { raw: string; fields?: Partial<Record<(typeof STRUCTURED_FIELDS)[number], string>> },
+  curr: { raw: string; fields?: Partial<Record<(typeof STRUCTURED_FIELDS)[number], string>> },
+): StructuredCycleResult {
+  const base = classifyNormalized(prev, curr, { sourceId: profile.sourceId, extraNoisePatterns: profile.extraNoise });
+  // Only TRACKED field changes count as structured material.
+  const trackedChanged = base.changedFields.filter((f) => profile.trackedFields.includes(f as (typeof STRUCTURED_FIELDS)[number]));
+  const trackedFieldChanged = trackedChanged.length > 0;
+  let classification: StructuredCycleResult["classification"];
+  if (!base.rawChanged) classification = "unchanged";
+  else if (trackedFieldChanged || base.normalizedChanged) classification = "material";
+  else classification = "cosmetic";
+  return {
+    sourceId: profile.sourceId,
+    rawChanged: base.rawChanged, normalizedChanged: base.normalizedChanged,
+    trackedFieldChanged, changedFields: trackedChanged, classification,
+    falseMaterialSuppressed: base.rawChanged && classification === "cosmetic",
+  };
+}
