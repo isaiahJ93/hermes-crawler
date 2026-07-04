@@ -51,6 +51,8 @@ async function main(): Promise<void> {
   let relationshipCandidates = 0;
   let acceptedEdges = 0;
   const roleCounts: Record<string, number> = {};
+  // Per-body evidence ledger so a fresh QA process can VERIFY the body claims.
+  const bodyRecords: Array<{ sourceId: string; url: string; contentHash: string; bodyChars: number; relevanceGrade: string; relationCandidates: number; acceptedDirect: number; acceptedInferred: number }> = [];
 
   for (const s of projectSources.slice(0, CAPS.endpoints)) {
     const base = origin(s.discoveryUrls?.[0] ?? s.baseUrl);
@@ -82,16 +84,18 @@ async function main(): Promise<void> {
       if (!acq.ok) continue;
       seenContent.add(acq.body.contentHash);
       bodiesFetched++;
-      if (bodyRelevance(acq.body.body).grade !== "irrelevant") relevantBodies++;
+      const grade = bodyRelevance(acq.body.body).grade;
+      if (grade !== "irrelevant") relevantBodies++;
       const rel = extractRelationshipsV2({ body: acq.body.body, projectEntityId: `project.${s.sourceId}`, projectName: s.sourceId, sourceUrl: item.url, sourceAuthority: "document_sourced", publicationDate: item.publishedAt, now });
       relationshipCandidates += rel.relations.length;
       const accepted = runAcceptancePipeline(rel.relations, () => ({ now, staleDays: 365 }));
       acceptedEdges += accepted.acceptedDirect + accepted.acceptedInferred;
       for (const e of accepted.edges) if (e.role) roleCounts[e.role] = (roleCounts[e.role] ?? 0) + 1;
+      bodyRecords.push({ sourceId: s.sourceId, url: item.url, contentHash: acq.body.contentHash, bodyChars: acq.body.body.length, relevanceGrade: grade, relationCandidates: rel.relations.length, acceptedDirect: accepted.acceptedDirect, acceptedInferred: accepted.acceptedInferred });
     }
   }
 
-  const summary = { pilot, caps: CAPS, at: now, verifiedEndpoints, feedFailures, discoveredUrls, bodiesFetched, relevantBodies, relationshipCandidates, acceptedEdges, roleCounts };
+  const summary = { pilot, caps: CAPS, at: now, verifiedEndpoints, feedFailures, discoveredUrls, bodiesFetched, relevantBodies, relationshipCandidates, acceptedEdges, roleCounts, bodyRecords };
   writeFileSync(`${OUT}/pilot6_${pilot}.json`, JSON.stringify(summary, null, 2));
   console.log(`\n${JSON.stringify(summary, null, 2)}`);
 }
