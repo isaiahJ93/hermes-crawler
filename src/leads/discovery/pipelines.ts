@@ -18,7 +18,8 @@ import { newsMonitoringPipeline, companyResearchPipeline, type AcquireFn } from 
 import type { CommercialEvent, CompanyProfile } from "../../intel/types";
 import type { ModeStrategy } from "../plan/modes";
 import type { ResearchSource } from "../registry/types";
-import { recordOutcome } from "../registry/store";
+import { recordOutcome, saveDiscoveredFeeds } from "../registry/store";
+import { discoverFeeds } from "./feeds";
 import { entityIdFor, upsertEdge, upsertEntity, type CompanyCandidate } from "../graph/store";
 import { slugify } from "../../contracts/transform/opportunity";
 
@@ -106,34 +107,41 @@ export interface NewsSweepResult {
   feedOutcome: "ok" | "no_feed_found" | "blocked";
 }
 
-const COMMON_FEED_PATHS = ["/rss", "/rss.xml", "/feed", "/feeds", "/sitemap.xml", "/arc/outboundfeeds/rss/"];
-
 export async function runNewsSweep(
   source: ResearchSource,
   ctx: DiscoveryContext,
   acquire: AcquireFn,
   maxArticles: number,
 ): Promise<NewsSweepResult> {
-  const feedCandidates = [
-    ...(source.discoveryUrls ?? []),
-    ...COMMON_FEED_PATHS.map((p) => `${source.baseUrl.replace(/\/$/, "")}${p}`),
-  ];
-  // Probe candidates until one yields feed items (mode caps the attempts).
-  const probeLimit = Math.min(feedCandidates.length, ctx.mode.knobs.maxSourcesPerEntity);
+  // Move 1: publisher-specific discovery (link tags, anchors, robots sitemaps,
+  // seeded newsroom candidates) — never guessed paths alone. Working feeds are
+  // persisted to the registry; honest classification otherwise.
+  const discovery = await discoverFeeds(source, acquire, ctx.now, ctx.mode.knobs.maxSourcesPerEntity + 4);
+  await saveDiscoveredFeeds(
+    source.sourceId,
+    discovery.working.map((w) => ({
+      url: w.url, class: w.class, discoveredVia: w.discoveredVia,
+      probedAt: w.probedAt, language: w.language, cadenceGuess: w.cadenceGuess,
+    })),
+    discovery.outcome,
+  ).catch(() => undefined);
+
   let result: Awaited<ReturnType<typeof newsMonitoringPipeline>> | undefined;
-  for (const feed of feedCandidates.slice(0, probeLimit)) {
-    const r = await newsMonitoringPipeline([feed], acquire, { maxArticles });
-    if (r.discoveredCount > 0) {
-      result = r;
-      break;
-    }
+  const xmlFeeds = discovery.working.filter((w) => w.class === "valid_feed" || w.class === "sitemap_news");
+  if (xmlFeeds.length > 0) {
+    const r = await newsMonitoringPipeline(xmlFeeds.map((w) => w.url), acquire, { maxArticles });
+    if (r.discoveredCount > 0) result = r;
   }
   if (!result) {
     await recordOutcome({
-      sourceId: source.sourceId, missionId: ctx.missionId, outcome: "empty",
-      meaningful: false, failureClass: "no_feed_found",
+      sourceId: source.sourceId, missionId: ctx.missionId,
+      outcome: discovery.outcome === "blocked" || discovery.outcome === "login_required" ? "blocked" : "empty",
+      meaningful: false, failureClass: discovery.outcome,
     });
-    return { sourceId: source.sourceId, articleCount: 0, events: [], companyCandidates: [], feedOutcome: "no_feed_found" };
+    return {
+      sourceId: source.sourceId, articleCount: 0, events: [], companyCandidates: [],
+      feedOutcome: discovery.outcome === "blocked" || discovery.outcome === "login_required" ? "blocked" : "no_feed_found",
+    };
   }
   await recordOutcome({
     sourceId: source.sourceId, missionId: ctx.missionId, outcome: "success",

@@ -90,11 +90,14 @@ export function makeBudgetedSearch(
       }
       spent++;
       const raw = await provider.search(query, opts.maxResultsPerQuery);
-      const pointers = raw.pointers.filter((p) => !seenUrls.has(p.url)).slice(0, opts.maxResultsPerQuery);
-      pointers.forEach((p, i) => {
+      const pointers: SearchPointer[] = [];
+      for (const p of raw.pointers) {
+        if (seenUrls.has(p.url)) continue; // dedupe across AND within batches
+        if (pointers.length >= opts.maxResultsPerQuery) break;
         seenUrls.add(p.url);
-        log.push({ query, rank: i + 1, url: p.url, discoveredAt: nowFn(), engine: p.engine });
-      });
+        pointers.push(p);
+        log.push({ query, rank: pointers.length, url: p.url, discoveredAt: nowFn(), engine: p.engine });
+      }
       const result: SearchResult = { ...raw, pointers };
       cache.set(query, result);
       return result;

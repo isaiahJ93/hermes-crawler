@@ -26,11 +26,13 @@ export async function syncSeed(): Promise<{ inserted: number; kept: number }> {
       [
         s.sourceId,
         JSON.stringify(s),
+        // NOTE: discoveryUrls deliberately NOT refreshed on conflict — live
+        // feed discovery (saveDiscoveredFeeds) owns that field after seeding;
+        // a seed refresh must never clobber discovered working feeds.
         JSON.stringify({
           name: s.name,
           knownLimitations: s.knownLimitations,
           provenancePolicy: s.provenancePolicy,
-          discoveryUrls: s.discoveryUrls ?? null,
         }),
       ],
     );
@@ -138,4 +140,28 @@ export async function health(): Promise<SourceHealthRow[]> {
       lastSuccessfulAt: rec.lastSuccessfulAt,
     };
   });
+}
+
+/** Move 1: persist discovered working feed URLs (+ discovery provenance) onto
+ *  the source record. Only WORKING urls are saved — a 404'd guess is never a
+ *  configured feed. */
+export async function saveDiscoveredFeeds(
+  sourceId: string,
+  working: Array<{ url: string; class: string; discoveredVia: string; probedAt: string; language?: string; cadenceGuess?: string }>,
+  outcome: string,
+): Promise<void> {
+  await ensureLeadsSchema();
+  const existing = await getSource(sourceId);
+  const urls = new Set([...(existing?.discoveryUrls ?? [])]);
+  for (const w of working) urls.add(w.url);
+  await pool.query(
+    `UPDATE leads_sources SET record = record || $2, updated_at = now() WHERE source_id = $1`,
+    [
+      sourceId,
+      JSON.stringify({
+        discoveryUrls: [...urls],
+        feedDiscovery: { outcome, working, lastRunAt: working[0]?.probedAt ?? new Date().toISOString() },
+      }),
+    ],
+  );
 }
