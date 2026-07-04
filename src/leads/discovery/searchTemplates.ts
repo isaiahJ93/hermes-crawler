@@ -17,7 +17,10 @@ export type QueryPurpose =
   | "public_award"
   | "buyer_category_document"
   | "official_press_release"
-  | "public_contact_page";
+  | "public_contact_page"
+  | "procurement_plan" // Phase-4 Move 2
+  | "prequalification"
+  | "project_name_relationship";
 
 export interface QueryTemplateInput {
   purpose: QueryPurpose;
@@ -66,6 +69,15 @@ export function buildQuery(input: QueryTemplateInput): string {
       break;
     case "public_contact_page":
       parts.push(q(input.companyName), "contact us", q(input.geography));
+      break;
+    case "procurement_plan":
+      parts.push(q(input.buyer) || q(input.geography), "procurement plan OR forward tender programme", "filetype:pdf");
+      break;
+    case "prequalification":
+      parts.push(q(input.buyer), "prequalification OR PQ OR expression of interest", q(input.sector));
+      break;
+    case "project_name_relationship":
+      parts.push(q(input.project), q(input.capability), "contractor OR supplier OR subcontractor", q(input.geography));
       break;
   }
   if (input.sourceDomain) parts.push(`site:${input.sourceDomain}`);
@@ -125,3 +137,39 @@ export async function followThrough(
 
 /** Fixture provider re-export convenience (tests import from here). */
 export type { SearchProvider, SearchPointer, SearchResult };
+
+// ── Phase-4 Move 2 — search-discovered source admission ─────────────────────
+//
+// A source discovered via search enters the Source Registry ONLY after
+// validation: it must resolve to an authoritative host and be followed through
+// to real content. Snippets can never seed a registry entry.
+
+export interface DiscoveredSourceCandidate {
+  url: string;
+  discoveredVia: "search";
+  query: string;
+  rank: number;
+  discoveredAt: string;
+}
+
+export interface SourceAdmissionResult {
+  admitted: boolean;
+  reason: string;
+  candidate: DiscoveredSourceCandidate;
+}
+
+/** Gate: admit a search-discovered URL as a registry source candidate only if
+ *  it is authoritative AND was successfully retrieved (follow-through). */
+export function admitDiscoveredSource(
+  candidate: DiscoveredSourceCandidate,
+  isAuthoritative: (url: string) => boolean,
+  wasRetrieved: boolean,
+): SourceAdmissionResult {
+  if (!isAuthoritative(candidate.url)) {
+    return { admitted: false, reason: "not an authoritative host — discovery pointer only", candidate };
+  }
+  if (!wasRetrieved) {
+    return { admitted: false, reason: "not yet followed-through/retrieved — snippet cannot seed a source", candidate };
+  }
+  return { admitted: true, reason: "authoritative host retrieved via follow-through", candidate };
+}
