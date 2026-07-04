@@ -211,3 +211,60 @@ export function buildDepthQuery(input: DepthQueryInput): string {
     case "resolve_near_miss_link": return `${q(input.company)}${q(input.buyer)}official`.trim();
   }
 }
+
+// ── Phase-6 Move 11 — search-assisted body recovery ─────────────────────────
+//
+// When an official article/document BODY is missing (SPA newsroom URL not
+// statically exposed, award PDF, appointment notice), sanctioned search helps
+// FIND the official page — which is then fetched. Snippet-only evidence is
+// prohibited; live search stays disabled until a client is configured.
+
+export type BodyRecoveryCase =
+  | "spa_article_not_static" | "missing_official_article" | "award_pdf"
+  | "appointment_notice" | "archived_article" | "buyer_category_document"
+  | "public_bidder_results" | "company_project_reference" | "near_miss_link";
+
+export interface BodyRecoveryInput {
+  case: BodyRecoveryCase;
+  officialDomain?: string;
+  project?: string;
+  company?: string;
+  buyer?: string;
+}
+
+export function buildBodyRecoveryQuery(input: BodyRecoveryInput): string {
+  const site = input.officialDomain ? `site:${input.officialDomain} ` : "";
+  const q = (s?: string) => (s ? `"${s.trim()}" ` : "");
+  switch (input.case) {
+    case "spa_article_not_static": return `${site}${q(input.project)}award OR appointment`.trim();
+    case "missing_official_article": return `${site}${q(input.project)}${q(input.company)}`.trim();
+    case "award_pdf": return `${site}${q(input.project)}filetype:pdf award`.trim();
+    case "appointment_notice": return `${site}${q(input.project)}contractor OR consultant appointed`.trim();
+    case "archived_article": return `${site}${q(input.project)}${q(input.company)}`.trim();
+    case "buyer_category_document": return `${site}filetype:pdf category OR CPV`.trim();
+    case "public_bidder_results": return `${site}${q(input.project)}bidder OR prequalification results`.trim();
+    case "company_project_reference": return `${q(input.company)}${q(input.project)}official`.trim();
+    case "near_miss_link": return `${q(input.company)}${q(input.buyer)}official`.trim();
+  }
+}
+
+export interface BodyRecoveryResult {
+  case: BodyRecoveryCase;
+  query: string;
+  officialUrlFound?: string;
+  bodyFetched: boolean;
+  becameEvidence: boolean; // ONLY true after the official body is fetched
+}
+
+/** A recovery is evidence ONLY if the official body was fetched — a snippet is
+ *  never evidence. */
+export function recordBodyRecovery(input: BodyRecoveryInput, officialUrlFound: string | undefined, bodyFetched: boolean, isAuthoritative: (u: string) => boolean): BodyRecoveryResult {
+  const authoritative = officialUrlFound ? isAuthoritative(officialUrlFound) : false;
+  return {
+    case: input.case,
+    query: buildBodyRecoveryQuery(input),
+    officialUrlFound,
+    bodyFetched,
+    becameEvidence: authoritative && bodyFetched,
+  };
+}
