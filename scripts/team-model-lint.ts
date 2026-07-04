@@ -9,11 +9,25 @@
 import { existsSync, readFileSync } from "node:fs";
 
 const PROFILES = "/Users/isaiah/.hermes/profiles";
-const PRODUCERS = ["tenderreadyevidence", "regcomplianceintel", "deepseekresearch"];
-const AUDITORS: Record<string, string[]> = {
-  // auditor → producers it reviews
-  chiefresearcher: ["regcomplianceintel", "deepseekresearch"],
-  requirementauditor: ["tenderreadyevidence"],
+const PRODUCERS = [
+  "tenderreadyevidence",
+  "regcomplianceintel",
+  "deepseekresearch",
+  "vaultrycommercialintelligence",
+];
+// auditor → { reviews, family? }
+//   reviews: producers this auditor reviews
+//   family:  set ONLY for external audit lanes that are not hermes profiles
+//            (no config.yaml to read) — e.g. Claude Code CLI on Anthropic OAuth
+//            spawned via ACP. When absent, the family is read from the
+//            auditor's live profile config like any producer.
+const AUDITORS: Record<string, { reviews: string[]; family?: string }> = {
+  chiefresearcher: { reviews: ["regcomplianceintel", "deepseekresearch"] },
+  requirementauditor: { reviews: ["tenderreadyevidence"] },
+  "claude-code-audit": {
+    reviews: ["vaultrycommercialintelligence"],
+    family: "anthropic",
+  },
 };
 
 function modelOf(profile: string): { model: string; family: string } {
@@ -42,10 +56,12 @@ function main(): number {
     const { model, family } = modelOf(producer);
     console.log(`producer  ${producer.padEnd(22)} ${model} [${family}]`);
   }
-  for (const [auditor, reviews] of Object.entries(AUDITORS)) {
-    const a = modelOf(auditor);
+  for (const [auditor, spec] of Object.entries(AUDITORS)) {
+    const a = spec.family
+      ? { model: `${auditor} (external lane)`, family: spec.family }
+      : modelOf(auditor);
     console.log(`auditor   ${auditor.padEnd(22)} ${a.model} [${a.family}]`);
-    for (const producer of reviews) {
+    for (const producer of spec.reviews) {
       const p = modelOf(producer);
       if (a.family === p.family) {
         failed = true;
