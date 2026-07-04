@@ -71,3 +71,41 @@ export function buildIntegrationReport(proposals: OpportunityProposalInput[], mo
     issues,
   };
 }
+
+// ── Phase-6 Move 13 — body-derived live handoff validation ──────────────────
+//
+// Validates the COMPLETE path: live article/document → accepted edge →
+// opportunity linkage → QA-clean package → propose-only boundary. Only a
+// promotable (direct-strength) linkage path with an authoritative source may
+// produce a proposal; everything else stays internal.
+
+import type { OpportunityLinkagePath } from "../engines/opportunityLinkageV3";
+
+export interface BodyDerivedPackage {
+  path: OpportunityLinkagePath;
+  proposal: OpportunityProposalInput;
+}
+
+export interface BodyHandoffResult {
+  eligible: boolean;
+  reason: string;
+  boundaryValid: boolean;
+  issues: BoundaryValidationIssue[];
+}
+
+/** Gate + validate a body-derived package end-to-end. A package is eligible for
+ *  handoff ONLY if its linkage path is direct-strength (promotable) with an
+ *  authoritative source AND the proposal passes the propose-only boundary. */
+export function validateBodyDerivedHandoff(pkg: BodyDerivedPackage): BodyHandoffResult {
+  if (pkg.path.pathStrength !== "direct") {
+    return { eligible: false, reason: `path strength ${pkg.path.pathStrength} is not promotable — retained internally`, boundaryValid: false, issues: [] };
+  }
+  if (!pkg.path.sourceCoverage.authoritative) {
+    return { eligible: false, reason: "source coverage not authoritative", boundaryValid: false, issues: [] };
+  }
+  if (pkg.path.conflicts.conflicts.length > 0) {
+    return { eligible: false, reason: "unresolved conflict", boundaryValid: false, issues: [] };
+  }
+  const v = validateProposalBoundary(pkg.proposal);
+  return { eligible: v.valid, reason: v.valid ? "promotable, authoritative, boundary-clean" : "boundary validation failed", boundaryValid: v.valid, issues: v.issues };
+}
