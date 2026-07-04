@@ -34,6 +34,7 @@ import { activeTriggers, triggersFromEvents, triggersFromOpportunities } from ".
 import { analyseEvidenceGaps, dedupeCertifications } from "../src/leads/engines/gaps";
 import { assessLead } from "../src/leads/engines/assessment";
 import { acceptAngles, generateAngles } from "../src/leads/engines/angles";
+import { matchAll } from "../src/leads/match/categories";
 import { contradictionScan, leadHardFailures } from "../src/leads/qa/gates";
 import { toProposal } from "../src/leads/output/vaultryClient";
 import type { VaultryLeadPackage } from "../src/leads/output/leadPackage";
@@ -48,18 +49,8 @@ const CATALOGUE =
   process.env.PILOT_CATALOGUE ??
   "/Users/isaiah/tenderready_lead_catalogue/batches/phase3a_founder_review/phase3a_contact_acquisition_top_150.csv";
 
-// Capability keyword matcher: tender title/category vs company services. Plain
-// deterministic token overlap — a match REASON is recorded, never invented.
-function matchScore(tenderText: string, services: string[]): { score: number; reason: string } {
-  const text = tenderText.toLowerCase();
-  const hits = new Set<string>();
-  for (const svc of services) {
-    for (const token of svc.toLowerCase().split(/[^a-z]+/).filter((t) => t.length >= 4)) {
-      if (text.includes(token)) hits.add(token);
-    }
-  }
-  return { score: Math.min(1, hits.size * 0.34), reason: hits.size > 0 ? `service-token overlap: ${[...hits].slice(0, 4).join(", ")}` : "no overlap" };
-}
+// Move 3 replaces token overlap: matching runs through the capability taxonomy
+// and the strength ladder (categories.ts). Nothing here scores by raw tokens.
 
 async function main(): Promise<number> {
   const now = new Date().toISOString();
@@ -152,6 +143,8 @@ async function main(): Promise<number> {
     .slice(0, Math.min(ENRICH_N, CAPS.enriched));
   console.log(`enrichment: ${enrichTargets.length} companies (PILOT_ENRICH=${ENRICH_N}, cap ${CAPS.enriched})`);
   const leadPackages: VaultryLeadPackage[] = [];
+  const matchTallies = { exact_structured_code: 0, curated_taxonomy: 0, strong_semantic: 0, weak_text: 0, unsupported: 0 };
+  let capabilityTotal = 0;
   let angleBudget = CAPS.angles;
   const openTenders = oppPackages.filter((p) => p.kind === "tender" && p.deadline && Date.parse(p.deadline.closingDate) > Date.parse(now));
 
@@ -171,18 +164,26 @@ async function main(): Promise<number> {
     // dedupe living only inside the gap analyser while company.certifications
     // still carried "API 650"/"API650".
     profile.certifications = dedupeCertifications(profile.certifications);
-    coverage.set(`cov.company.${domain}`, "complete", `${profile.services.length} services, ${profile.certifications.length} certs`, now);
+    capabilityTotal += enriched.capabilities.length;
+    coverage.set(`cov.company.${domain}`, "complete", `${enriched.capabilities.length} capabilities, ${profile.certifications.length} certs`, now);
 
     // LinkedIn policy (public/operator-assisted only).
     const li = linkedInPolicy(profile, now);
     if (li.queueItem) queue.push(li.queueItem);
 
-    // ── Stage 5: matching (deterministic capability↔tender overlap) ────────
-    const matches = openTenders
-      .map((pkg) => ({ pkg, m: matchScore(`${pkg.title ?? ""} ${pkg.category ?? ""}`, profile.services) }))
-      .filter((x) => x.m.score >= 0.34)
-      .slice(0, 5)
-      .map((x) => ({ pkg: x.pkg, matchReason: x.m.reason }));
+    // ── Stage 5: matching (Move 3 — taxonomy category ladder, not tokens) ──
+    const capabilities = enriched.capabilities;
+    const { promotable, tallies } = matchAll(capabilities, openTenders, { maxMatches: 5 });
+    const matchByOpp = new Map(promotable.map((cm) => [cm.opportunityId, cm]));
+    const matches = promotable.map((cm) => ({
+      pkg: openTenders.find((p) => p.opportunityId === cm.opportunityId)!,
+      matchReason: cm.mappingPath,
+    }));
+    matchTallies.curated_taxonomy += tallies.curated_taxonomy;
+    matchTallies.strong_semantic += tallies.strong_semantic;
+    matchTallies.weak_text += tallies.weak_text;
+    matchTallies.unsupported += tallies.unsupported;
+    matchTallies.exact_structured_code += tallies.exact_structured_code;
 
     // ── Stage 6: triggers ────────────────────────────────────────────────────
     const companyTriggers = activeTriggers(
@@ -230,7 +231,7 @@ async function main(): Promise<number> {
       relevantBuyers: [...new Set(matches.map((m) => m.pkg.buyer.name))].map((name) => ({
         entityId: `buyer.${name.toLowerCase().replace(/[^a-z0-9]+/g, "_")}`,
         name,
-        matchReason: "publishes open tender(s) matching company services",
+        matchReason: `publishes open tender(s) matched to company capability via taxonomy: ${matches.filter((m) => m.pkg.buyer.name === name).map((m) => matchByOpp.get(m.pkg.opportunityId)?.strength).filter(Boolean).join(", ")}`,
         evidence: matches.filter((m) => m.pkg.buyer.name === name).map((m) => m.pkg.buyer.source),
       })),
       relevantProjects: [],
@@ -289,6 +290,9 @@ async function main(): Promise<number> {
     leadPackages: leadPackages.length,
     bands,
     highPriority: high.length,
+    capabilitiesExtracted: capabilityTotal,
+    matchLadder: matchTallies, // exact/curated/strong = promotable; weak/unsupported never promote
+    promotableMatches: matchTallies.exact_structured_code + matchTallies.curated_taxonomy + matchTallies.strong_semantic,
     anglesAccepted: leadPackages.reduce((a, p) => a + p.opportunityAngles.length, 0),
     openTenders: openTenders.length,
     queueItems: queue.length,

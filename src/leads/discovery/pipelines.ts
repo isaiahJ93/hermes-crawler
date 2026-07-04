@@ -22,6 +22,7 @@ import { recordOutcome, saveDiscoveredFeeds } from "../registry/store";
 import { discoverFeeds } from "./feeds";
 import { entityIdFor, upsertEdge, upsertEntity, type CompanyCandidate } from "../graph/store";
 import { slugify } from "../../contracts/transform/opportunity";
+import { extractCapabilities, type ExtractedCapability } from "../enrich/capabilities";
 
 export interface DiscoveryContext {
   missionId: string;
@@ -190,6 +191,7 @@ export async function runNewsSweep(
 export interface EnrichmentResult {
   domain: string;
   profile?: CompanyProfile;
+  capabilities: ExtractedCapability[]; // Move 2: taxonomy-anchored capabilities
   outcome: "ok" | "unreachable" | "thin";
 }
 
@@ -201,9 +203,15 @@ export async function runCompanyEnrichment(
   const r = await companyResearchPipeline(domain, acquire);
   const profile = r.profile;
   if (!profile || r.pages.length === 0) {
-    return { domain, outcome: "unreachable" };
+    return { domain, capabilities: [], outcome: "unreachable" };
   }
   const now = ctx.now;
+  // Move 2: deep capability extraction from the semantic pages.
+  const capabilities = extractCapabilities(r.semanticPages ?? [], now).capabilities;
+  for (const cap of capabilities.slice(0, 30)) {
+    const capId = `capability.${cap.capabilityId.replace(/^cap-tax\./, "")}`;
+    await upsertEntity({ entityId: capId, entityType: "Capability", name: cap.label, attrs: { direct: cap.direct, confidence: cap.confidence }, firstSeenAt: now, lastConfirmedAt: now });
+  }
   const companyId = entityIdFor("Company", profile.legalName?.value ?? domain, domain);
   await upsertEntity({
     entityId: companyId, entityType: "Company",
@@ -246,8 +254,14 @@ export async function runCompanyEnrichment(
     });
     await upsertEdge({ fromId: companyId, rel: "HAS_CONTACT_ROUTE", toId: crid, provenance: [siteRef], confidence: contact.confidence, firstSeenAt: now, lastConfirmedAt: now });
   }
-  const thin = profile.services.length === 0 && profile.certifications.length === 0 && profile.publicContacts.length === 0;
-  return { domain, profile, outcome: thin ? "thin" : "ok" };
+  // Move 2: capabilities count against thinness — a company with taxonomy
+  // capabilities is not thin even if the profile's raw service list is sparse.
+  const thin =
+    capabilities.length === 0 &&
+    profile.services.length === 0 &&
+    profile.certifications.length === 0 &&
+    profile.publicContacts.length === 0;
+  return { domain, profile, capabilities, outcome: thin ? "thin" : "ok" };
 }
 
 // ── Operator-provided catalogue (source 6A "operator entry") ────────────────
