@@ -10,7 +10,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "render": "tsx render-service/api.ts",
+    "render": "PLAYWRIGHT_BROWSERS_PATH=${PLAYWRIGHT_BROWSERS_PATH:-/Users/isaiah/Library/Caches/ms-playwright} tsx render-service/api.ts",
     "api": "tsx src/index.ts",
     "worker": "tsx src/queue/worker.ts",
     "proof": "tsx scripts/proof.ts",
