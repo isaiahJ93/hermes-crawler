@@ -1,18 +1,22 @@
-// Frozen lead-intelligence evaluation gold (Phase 17) — v0.1 SEED.
+// Frozen lead-intelligence evaluation gold — v0.1 (OPERATOR-RATIFIED baseline).
 //
-// STATUS: deterministic seed corpora, built from proven fixture data and the
-// validation rules the operator has already ratified elsewhere (P1–P5, angle
-// rules, not-found phrasing). Labels marked `ratified: false` are DRAFT until
-// the operator blesses them — same discipline as the h2h gold refs. Corpus
-// EXPANSION (live 20-buyer/30-project/50-company sets) is deferred and listed
-// in the pilot report; nothing here is fabricated — cases are either from
-// frozen adapter fixtures or synthetic constructions that test RULES, clearly
-// labelled as such.
+// Deterministic corpora, built from proven fixture data and the validation
+// rules ratified elsewhere (P1–P5, angle rules, not-found phrasing). Corpus
+// EXPANSION (live 20-buyer/30-project/50-company sets) remains deferred;
+// nothing here is fabricated — cases are either from frozen adapter fixtures
+// or synthetic constructions that test RULES, clearly labelled as such.
 
 import type { CompanyKeys } from "../../src/intel/company/resolve";
 import type { CommercialEvent } from "../../src/intel/types";
 
-export const GOLD_VERSION = "leads-gold-v0.1-seed";
+// D1 (Phase-2 spec, 2026-07-04): the operator RATIFIED every v0.1 label below as
+// the provisional evaluation baseline (NOT a claim the Gulf corpus is complete).
+// `ratified: true` = operator-ratified. Label changes follow
+// docs/GOLD_LABEL_CHANGELOG.md (old label, proposed label, reason, evidence,
+// operator approval); do not silently modify labels. Model-generated candidate
+// labels added later MUST start as `ratified: false`; disagreements go to the
+// operator-review section of the changelog.
+export const GOLD_VERSION = "leads-gold-v0.1";
 
 // ── 1. Tender/opportunity discovery (real frozen fixtures) ───────────────────
 export const DISCOVERY_FIXTURES = [
@@ -31,7 +35,7 @@ export interface EntityResolutionCase {
 }
 
 function erCase(id: string, a: Partial<CompanyKeys>, b: Partial<CompanyKeys>, expect: "merge" | "no_merge", why: string): EntityResolutionCase {
-  return { id, a, b, expect, ratified: false, why };
+  return { id, a, b, expect, ratified: true, why };
 }
 
 export const ENTITY_RESOLUTION_CASES: EntityResolutionCase[] = [
@@ -63,16 +67,16 @@ function evt(eventType: CommercialEvent["eventType"], eventDate: string | undefi
 }
 
 export const TRIGGER_CASES: TriggerCase[] = [
-  { id: "tr01", event: evt("contract_awarded", "2026-06-20", "recent award"), eventEntity: "company.case", expectTriggerType: "contract_award", expectActiveAt: "2026-07-04", expectActive: true, ratified: false },
-  { id: "tr02", event: evt("contract_awarded", "2025-06-01", "year-old award"), eventEntity: "company.case", expectTriggerType: "contract_award", expectActiveAt: "2026-07-04", expectActive: false, ratified: false },
-  { id: "tr03", event: evt("executive_appointed", "2026-06-25", "new BD director"), eventEntity: "company.case", expectTriggerType: "leadership_hire", expectActiveAt: "2026-07-04", expectActive: true, ratified: false },
-  { id: "tr04", event: evt("executive_appointed", "2026-02-01", "old hire"), eventEntity: "company.case", expectTriggerType: "leadership_hire", expectActiveAt: "2026-07-04", expectActive: false, ratified: false },
-  { id: "tr05", event: evt("market_expansion", "2026-05-01", "entered KSA"), eventEntity: "company.case", expectTriggerType: "new_market_entry", expectActiveAt: "2026-07-04", expectActive: true, ratified: false },
-  { id: "tr06", event: evt("financial_result", "2026-06-01", "H1 results"), eventEntity: "company.case", expectTriggerType: undefined, expectActiveAt: "2026-07-04", expectActive: false, ratified: false },
-  { id: "tr07", event: evt("partnership_formed", "2026-06-15", "JV formed"), eventEntity: "company.case", expectTriggerType: "partnership", expectActiveAt: "2026-07-04", expectActive: true, ratified: false },
-  { id: "tr08", event: evt("certification_change", "2026-01-15", "ISO renewed"), eventEntity: "company.case", expectTriggerType: "certification_gained", expectActiveAt: "2026-07-04", expectActive: true, ratified: false },
-  { id: "tr09", event: evt("project_launched", "2026-06-30", "project launch"), eventEntity: "company.case", expectTriggerType: "new_project", expectActiveAt: "2026-07-04", expectActive: true, ratified: false },
-  { id: "tr10", event: evt("acquisition_merger", "2025-11-01", "old acquisition"), eventEntity: "company.case", expectTriggerType: "acquisition", expectActiveAt: "2026-07-04", expectActive: false, ratified: false },
+  { id: "tr01", event: evt("contract_awarded", "2026-06-20", "recent award"), eventEntity: "company.case", expectTriggerType: "contract_award", expectActiveAt: "2026-07-04", expectActive: true, ratified: true },
+  { id: "tr02", event: evt("contract_awarded", "2025-06-01", "year-old award"), eventEntity: "company.case", expectTriggerType: "contract_award", expectActiveAt: "2026-07-04", expectActive: false, ratified: true },
+  { id: "tr03", event: evt("executive_appointed", "2026-06-25", "new BD director"), eventEntity: "company.case", expectTriggerType: "leadership_hire", expectActiveAt: "2026-07-04", expectActive: true, ratified: true },
+  { id: "tr04", event: evt("executive_appointed", "2026-02-01", "old hire"), eventEntity: "company.case", expectTriggerType: "leadership_hire", expectActiveAt: "2026-07-04", expectActive: false, ratified: true },
+  { id: "tr05", event: evt("market_expansion", "2026-05-01", "entered KSA"), eventEntity: "company.case", expectTriggerType: "new_market_entry", expectActiveAt: "2026-07-04", expectActive: true, ratified: true },
+  { id: "tr06", event: evt("financial_result", "2026-06-01", "H1 results"), eventEntity: "company.case", expectTriggerType: undefined, expectActiveAt: "2026-07-04", expectActive: false, ratified: true },
+  { id: "tr07", event: evt("partnership_formed", "2026-06-15", "JV formed"), eventEntity: "company.case", expectTriggerType: "partnership", expectActiveAt: "2026-07-04", expectActive: true, ratified: true },
+  { id: "tr08", event: evt("certification_change", "2026-01-15", "ISO renewed"), eventEntity: "company.case", expectTriggerType: "certification_gained", expectActiveAt: "2026-07-04", expectActive: true, ratified: true },
+  { id: "tr09", event: evt("project_launched", "2026-06-30", "project launch"), eventEntity: "company.case", expectTriggerType: "new_project", expectActiveAt: "2026-07-04", expectActive: true, ratified: true },
+  { id: "tr10", event: evt("acquisition_merger", "2025-11-01", "old acquisition"), eventEntity: "company.case", expectTriggerType: "acquisition", expectActiveAt: "2026-07-04", expectActive: false, ratified: true },
 ];
 
 // ── 4. Evidence-gap phrasing (absence vs not-found) ─────────────────────────

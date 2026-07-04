@@ -46,3 +46,68 @@ export const disabledSearchProvider: SearchProvider = {
 export function pointersToRetrievalQueue(result: SearchResult): string[] {
   return result.pointers.map((p) => p.url);
 }
+
+// ── D2 (ratified 2026-07-04): sanctioned search-discovery interface ──────────
+//
+// Live search stays DISABLED until the operator configures a client
+// (docs/SEARCH_DISCOVERY_POLICY.md has the exact configuration requirement).
+// The wrapper below is the sanctioned shape: budget-capped, cached, deduped,
+// provenance-preserving (query, rank, url, timestamp). Fixture-testable today
+// via `fixtureSearchProvider`; no authenticated scraping, no account
+// automation, no CAPTCHA bypass, no paid spend without an explicit budget.
+
+export interface SearchDiscoveryRecord {
+  query: string;
+  rank: number;
+  url: string;
+  discoveredAt: string;
+  engine: string;
+}
+
+export interface BudgetedSearchOptions {
+  maxQueriesPerMission: number;
+  maxResultsPerQuery: number;
+}
+
+/** Wrap any provider with the D2 disciplines: budget cap, per-query cache,
+ *  URL dedupe, and discovery-provenance records. */
+export function makeBudgetedSearch(
+  provider: SearchProvider,
+  opts: BudgetedSearchOptions,
+  nowFn: () => string,
+) {
+  const cache = new Map<string, SearchResult>();
+  const seenUrls = new Set<string>();
+  let spent = 0;
+  const log: SearchDiscoveryRecord[] = [];
+  return {
+    provenanceLog: log,
+    async search(query: string): Promise<SearchResult> {
+      const cached = cache.get(query);
+      if (cached) return cached;
+      if (spent >= opts.maxQueriesPerMission) {
+        return { available: false, reason: `search budget exhausted (${opts.maxQueriesPerMission} queries)`, pointers: [] };
+      }
+      spent++;
+      const raw = await provider.search(query, opts.maxResultsPerQuery);
+      const pointers = raw.pointers.filter((p) => !seenUrls.has(p.url)).slice(0, opts.maxResultsPerQuery);
+      pointers.forEach((p, i) => {
+        seenUrls.add(p.url);
+        log.push({ query, rank: i + 1, url: p.url, discoveredAt: nowFn(), engine: p.engine });
+      });
+      const result: SearchResult = { ...raw, pointers };
+      cache.set(query, result);
+      return result;
+    },
+  };
+}
+
+/** Deterministic fixture provider for tests — never used live. */
+export function fixtureSearchProvider(fixtures: Record<string, SearchPointer[]>): SearchProvider {
+  return {
+    name: "fixture",
+    async search(query: string): Promise<SearchResult> {
+      return { available: true, pointers: fixtures[query] ?? [] };
+    },
+  };
+}

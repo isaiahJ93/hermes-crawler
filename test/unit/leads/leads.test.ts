@@ -312,7 +312,7 @@ describe("QA hard failures", () => {
       evidenceGapSignals: [{
         aspect: "iso_certification", finding: "not_found_in_reviewed_sources",
         statement: "Company does not have ISO 45001", evidenceFound: [], searchedCoverage: [],
-        uncertainty: "", confidence: 0.5, humanReviewRequired: false, provenance: [],
+        uncertainty: "", confidence: 0.5, humanReviewRequired: false, provenance: [], externalUse: "operator_confirmation_required" as const, dateChecked: NOW,
       }],
       opportunityAngles: [{
         angleId: "a1", angleType: "direct_tender", relatedCompanyIds: ["c"], relatedBuyerIds: [], relatedProjectIds: [],
@@ -346,8 +346,8 @@ describe("QA hard failures", () => {
   it("contradiction scan finds evidenced+not-found conflicts and stale why-now", () => {
     const pkg = leadPackageOf({
       evidenceGapSignals: [
-        { aspect: "iso_certification", finding: "publicly_evidenced", statement: "ISO evidenced", evidenceFound: ["ISO 9001"], searchedCoverage: ["site"], uncertainty: "", confidence: 0.8, humanReviewRequired: false, provenance: [REF] },
-        { aspect: "iso_certification", finding: "not_found_in_reviewed_sources", statement: "No current public evidence of ISO was found", evidenceFound: [], searchedCoverage: ["site"], uncertainty: "", confidence: 0.5, humanReviewRequired: false, provenance: [REF] },
+        { aspect: "iso_certification", finding: "publicly_evidenced", statement: "ISO evidenced", evidenceFound: ["ISO 9001"], searchedCoverage: ["site"], uncertainty: "", confidence: 0.8, humanReviewRequired: false, provenance: [REF], externalUse: "operator_confirmation_required" as const, dateChecked: NOW },
+        { aspect: "iso_certification", finding: "not_found_in_reviewed_sources", statement: "No current public evidence of ISO was found", evidenceFound: [], searchedCoverage: ["site"], uncertainty: "", confidence: 0.5, humanReviewRequired: false, provenance: [REF], externalUse: "operator_confirmation_required" as const, dateChecked: NOW },
       ],
     });
     expect(contradictionScan(pkg).some((f) => f.rule === "CONTRADICTION")).toBe(true);

@@ -28,6 +28,10 @@ export interface EvidenceGapSignal {
   confidence: number;
   humanReviewRequired: boolean;
   provenance: SourceRef[];
+  // D5 (ratified 2026-07-04): gap/absence findings are INTERNAL until an
+  // operator confirms them for external use. See docs/HSE_GAP_LANGUAGE_POLICY.md.
+  externalUse: "operator_confirmation_required" | "operator_confirmed";
+  dateChecked: string;
 }
 
 const ISO_PATTERN = /\biso\s*\d{4,5}\b|\bohsas\b|\biatf\b/i;
@@ -82,6 +86,8 @@ export function analyseEvidenceGaps(
           confidence: 0.8,
           humanReviewRequired: false,
           provenance: [siteRef],
+    externalUse: "operator_confirmation_required",
+    dateChecked: now,
         }
       : {
           aspect: "iso_certification",
@@ -93,6 +99,8 @@ export function analyseEvidenceGaps(
           confidence: 0.6,
           humanReviewRequired: false,
           provenance: [siteRef],
+    externalUse: "operator_confirmation_required",
+    dateChecked: now,
         },
   );
 
@@ -113,6 +121,8 @@ export function analyseEvidenceGaps(
     confidence: hseHits.length > 0 ? 0.8 : 0.5,
     humanReviewRequired: false,
     provenance: [siteRef],
+    externalUse: "operator_confirmation_required",
+    dateChecked: now,
   });
 
   const refCount = profile.projectReferences.length;
@@ -131,6 +141,8 @@ export function analyseEvidenceGaps(
     confidence: 0.7,
     humanReviewRequired: false,
     provenance: [siteRef],
+    externalUse: "operator_confirmation_required",
+    dateChecked: now,
   });
 
   const localContent = [...profile.certifications, ...profile.commercialSignals.map((s) => String(s.value))]
@@ -148,6 +160,8 @@ export function analyseEvidenceGaps(
     confidence: 0.6,
     humanReviewRequired: false,
     provenance: [siteRef],
+    externalUse: "operator_confirmation_required",
+    dateChecked: now,
   });
 
   signals.push({
@@ -163,6 +177,8 @@ export function analyseEvidenceGaps(
     confidence: 0.8,
     humanReviewRequired: false,
     provenance: [siteRef],
+    externalUse: "operator_confirmation_required",
+    dateChecked: now,
   });
 
   const clientEvidence = [...profile.clientsMentioned, ...profile.partnersMentioned].slice(0, 10);
@@ -179,6 +195,8 @@ export function analyseEvidenceGaps(
     confidence: 0.6,
     humanReviewRequired: false,
     provenance: [siteRef],
+    externalUse: "operator_confirmation_required",
+    dateChecked: now,
   });
 
   return signals;
