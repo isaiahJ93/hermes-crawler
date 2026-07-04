@@ -35,6 +35,7 @@ import { analyseEvidenceGaps, dedupeCertifications } from "../src/leads/engines/
 import { assessLead } from "../src/leads/engines/assessment";
 import { acceptAngles, generateAngles } from "../src/leads/engines/angles";
 import { matchAll } from "../src/leads/match/categories";
+import { validateContacts } from "../src/leads/enrich/contacts";
 import { contradictionScan, leadHardFailures } from "../src/leads/qa/gates";
 import { toProposal } from "../src/leads/output/vaultryClient";
 import type { VaultryLeadPackage } from "../src/leads/output/leadPackage";
@@ -164,6 +165,13 @@ async function main(): Promise<number> {
     // dedupe living only inside the gap analyser while company.certifications
     // still carried "API 650"/"API650".
     profile.certifications = dedupeCertifications(profile.certifications);
+    // Move-4 QA: validate contacts (drop the ZIP+4-as-phone class the auditor
+    // caught) and replace the junk raw service list with direct-capability
+    // labels so downstream ICP scoring is not inflated by nav/footer items.
+    const { valid: validContacts } = validateContacts(profile.publicContacts);
+    profile.publicContacts = validContacts;
+    const directCaps = enriched.capabilities.filter((c) => c.direct);
+    profile.services = directCaps.map((c) => c.label);
     capabilityTotal += enriched.capabilities.length;
     coverage.set(`cov.company.${domain}`, "complete", `${enriched.capabilities.length} capabilities, ${profile.certifications.length} certs`, now);
 
@@ -200,6 +208,17 @@ async function main(): Promise<number> {
     // ── Stage 8: angles (validated; budget-capped) ───────────────────────────
     const generated = generateAngles({ companyId: company.entityId, profile, matchedOpportunities: matches, triggers: companyTriggers, gapSignals: gaps, now });
     const { accepted: angles, rejected } = acceptAngles(generated);
+    // Dedupe repeated evidence objects within each angle (auditor: same ADGPG
+    // source object appeared twice, inflating apparent evidentiary weight).
+    for (const a of angles) {
+      const seen = new Set<string>();
+      a.evidence = a.evidence.filter((e) => {
+        const k = `${e.sourceUrl}|${e.sourceTier}|${e.retrievalTier}`;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+    }
     const kept = angles.slice(0, Math.max(0, angleBudget));
     angleBudget -= kept.length;
 
@@ -222,6 +241,10 @@ async function main(): Promise<number> {
       gapSignals: gaps,
       provenance,
       now,
+      directCapabilityCount: directCaps.length,
+      // No evidenced buyer relationships in the graph for this pilot (we have
+      // tender-existence matches only) — the auditor's exact distinction.
+      evidencedBuyerRelationships: 0,
     });
 
     const pkg: VaultryLeadPackage = {
@@ -248,7 +271,24 @@ async function main(): Promise<number> {
       publicContacts: profile.publicContacts,
       sourceCoverage: { jobId: MISSION, targetsPlanned: 1, targetsCovered: 1, sourcesAttempted: [{ url: `https://${domain}`, outcome: "collected", retrievalTier: "headless_fetch" }], silentCaps: [], paginationStates: [] },
       conflicts: { jobId: MISSION, conflicts: [] },
-      humanReviewItems: [...(li.queueItem ? [li.queueItem] : [])],
+      // Move-4 QA: when evidence-gap relevance is load-bearing (drives band), the
+      // negative-space findings need operator confirmation before any external
+      // use (D5) — attach an explicit review item so the flag is consistent.
+      humanReviewItems: [
+        ...(li.queueItem ? [li.queueItem] : []),
+        ...(assessment.evidenceGapRelevance.score >= 0.4
+          ? [{
+              queueId: `q.gapconfirm.${domain}`,
+              kind: "conflict_adjudication" as const,
+              refId: assessment.leadId,
+              checklist: [
+                `Lead band rests partly on negative-space evidence gaps (${gaps.filter((g) => g.finding === "not_found_in_reviewed_sources").map((g) => g.aspect).join(", ")}).`,
+                "These are NOT-FOUND-in-reviewed-sources findings, not factual absence. Operator must confirm before any external/outreach use (D5).",
+              ],
+              createdAt: now,
+            }]
+          : []),
+      ],
       firstSeenAt: now,
       lastConfirmedAt: now,
       version: 1,

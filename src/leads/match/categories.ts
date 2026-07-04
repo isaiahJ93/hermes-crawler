@@ -139,42 +139,57 @@ export function matchOpportunity(input: MatchInput): CategoryMatch {
   }
 
   if (tenderHits.length > 0) {
-    // Tier 2 — same taxonomy node on both sides.
+    // A promotable match (curated/strong) requires DIRECT company-side evidence.
+    // An INFERRED (parent-rollup) capability was the FSE false-positive vector —
+    // the auditor caught it, so inferred hits can only ever be weak_text.
+    // Tier 2 — same taxonomy node, company side DIRECT.
     for (const hit of tenderHits) {
-      const exact = capabilities.find((c) => c.capabilityId === hit.capabilityId);
+      const exact = capabilities.find((c) => c.capabilityId === hit.capabilityId && c.direct);
       if (exact) {
         return {
           ...base,
           companyCapabilityId: exact.capabilityId,
           opportunityCategoryHit: hit.capabilityId,
           strength: "curated_taxonomy",
-          mappingPath: `tender text "${hit.matchedSynonym}" → ${hit.capabilityId} ↔ company ${exact.capabilityId} (${exact.direct ? "direct" : "inferred"}, conf ${exact.confidence.toFixed(2)})`,
+          mappingPath: `tender text "${hit.matchedSynonym}" → ${hit.capabilityId} ↔ company ${exact.capabilityId} (direct, conf ${exact.confidence.toFixed(2)})`,
           sourceEvidence: [
             `tender: "${pkg.title ?? pkg.opportunityId}" matched synonym "${hit.matchedSynonym}"`,
             `company: ${exact.evidence[0]?.kind} — "${exact.originalWording[0]}"`,
           ],
-          uncertainty: [
-            ...(exact.direct ? [] : ["company-side evidence is inferred"]),
-            "tender scope beyond the title/category not reviewed (documents not fetched)",
-          ],
+          uncertainty: ["tender scope beyond the title/category not reviewed (documents not fetched)"],
         };
       }
     }
-    // Tier 3 — adjacent taxonomy node (parent/child/sibling).
+    // Tier 3 — adjacent node, company side DIRECT.
     for (const hit of tenderHits) {
-      const adjacent = capabilities.find((c) => related(c.capabilityId, hit.capabilityId));
+      const adjacent = capabilities.find((c) => c.direct && related(c.capabilityId, hit.capabilityId));
       if (adjacent) {
         return {
           ...base,
           companyCapabilityId: adjacent.capabilityId,
           opportunityCategoryHit: hit.capabilityId,
           strength: "strong_semantic",
-          mappingPath: `tender "${hit.matchedSynonym}" → ${hit.capabilityId} ~adjacent~ company ${adjacent.capabilityId}`,
+          mappingPath: `tender "${hit.matchedSynonym}" → ${hit.capabilityId} ~adjacent~ company ${adjacent.capabilityId} (direct)`,
           sourceEvidence: [
             `tender: matched synonym "${hit.matchedSynonym}"`,
             `company: ${adjacent.evidence[0]?.kind} — "${adjacent.originalWording[0]}"`,
           ],
           uncertainty: ["match is via taxonomy adjacency (parent/child/sibling), not identical capability"],
+        };
+      }
+    }
+    // Inferred-only capability hit → NOT promotable; recorded as weak_text.
+    for (const hit of tenderHits) {
+      const inferred = capabilities.find((c) => !c.direct && related(c.capabilityId, hit.capabilityId));
+      if (inferred) {
+        return {
+          ...base,
+          companyCapabilityId: inferred.capabilityId,
+          opportunityCategoryHit: hit.capabilityId,
+          strength: "weak_text",
+          mappingPath: `tender "${hit.matchedSynonym}" → ${hit.capabilityId} matched only an INFERRED company capability (${inferred.capabilityId}) — not promotable`,
+          sourceEvidence: [],
+          uncertainty: ["company-side capability is inferred (parent rollup), not a direct offering — insufficient to promote"],
         };
       }
     }

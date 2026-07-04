@@ -56,6 +56,12 @@ export interface AssessmentInput {
   gapSignals: EvidenceGapSignal[];
   provenance: SourceRef[];
   now: string;
+  // Move-4 QA: DIRECT taxonomy capabilities (not raw service list, which the
+  // auditor showed carries nav/footer junk). Drives ICP + gap-relevance.
+  directCapabilityCount?: number;
+  // Move-4 QA: buyer relationships that are EVIDENCED (graph WORKED_FOR /
+  // awards), distinct from "a buyer publishes a tender I might fit".
+  evidencedBuyerRelationships?: number;
 }
 
 function dim(score: number, reason: string, evidence: string[], confidence: number, missing: string[] = []): ScoredDimension {
@@ -70,22 +76,25 @@ function overlap(a: string[], b: string[]): string[] {
 export function assessLead(input: AssessmentInput): LeadAssessment {
   const p = input.profile;
 
+  // ICP fit rests on DIRECT taxonomy capabilities (auditor: raw service lists
+  // carry nav/footer junk and inflate the score). Certifications corroborate.
+  const directCaps = input.directCapabilityCount ?? 0;
   const icpEvidence = p
     ? [
-        ...(p.services.length > 0 ? [`${p.services.length} service lines`] : []),
+        ...(directCaps > 0 ? [`${directCaps} direct taxonomy capabilities`] : []),
         ...(p.projectReferences.length > 0 ? [`${p.projectReferences.length} project references`] : []),
         ...(p.certifications.length > 0 ? [`${p.certifications.length} certifications (self-declared on site)`] : []),
       ]
     : [];
   const icpFit = p
     ? dim(
-        (p.services.length > 0 ? 0.4 : 0) + (p.projectReferences.length > 0 ? 0.3 : 0) + (p.certifications.length > 0 ? 0.3 : 0),
+        (directCaps > 0 ? 0.4 : 0) + (p.projectReferences.length > 0 ? 0.3 : 0) + (p.certifications.length > 0 ? 0.3 : 0),
         icpEvidence.length > 0
           ? `site-evidenced ICP signals: ${icpEvidence.join(", ")}`
-          : "no ICP signals extracted from the site (services/references/certifications all absent)",
+          : "no ICP signals extracted (no direct capabilities, references or certifications)",
         icpEvidence,
         p.confidence,
-        p.services.length === 0 ? ["service lines not visible on site"] : [],
+        directCaps === 0 ? ["no direct taxonomy capability evidenced on site"] : [],
       )
     : dim(0.1, "no enriched profile — ICP fit unassessable", [], 0.3, ["company site enrichment"]);
 
@@ -111,14 +120,20 @@ export function assessLead(input: AssessmentInput): LeadAssessment {
       )
     : dim(0.1, "no profile — geography unknown", [], 0.3, ["enrichment"]);
 
+  // buyerFit reflects EVIDENCED relationships only (auditor: a buyer publishing
+  // a tender the company might fit is NOT a relationship — that weight belongs
+  // to opportunityProximity). Tender-publisher names alone cap buyerFit low.
+  const evidencedRels = input.evidencedBuyerRelationships ?? 0;
   const buyerFit = dim(
-    input.matchedBuyerNames.length > 0 ? 0.6 + Math.min(0.4, input.matchedBuyerNames.length * 0.1) : 0.2,
-    input.matchedBuyerNames.length > 0
-      ? `graph links to mission-relevant buyers: ${input.matchedBuyerNames.slice(0, 5).join(", ")}`
-      : "no evidenced buyer relationships in the graph yet",
-    input.matchedBuyerNames.slice(0, 5),
-    input.matchedBuyerNames.length > 0 ? 0.7 : 0.5,
-    input.matchedBuyerNames.length === 0 ? ["award/registration/client evidence tying company to target buyers"] : [],
+    evidencedRels > 0 ? 0.6 + Math.min(0.4, evidencedRels * 0.1) : input.matchedBuyerNames.length > 0 ? 0.25 : 0.15,
+    evidencedRels > 0
+      ? `${evidencedRels} evidenced buyer relationship(s) in the graph`
+      : input.matchedBuyerNames.length > 0
+        ? `buyers publish matched open tenders (${input.matchedBuyerNames.slice(0, 3).join(", ")}) — tender existence, not an evidenced relationship`
+        : "no evidenced buyer relationships",
+    evidencedRels > 0 ? input.matchedBuyerNames.slice(0, 5) : [],
+    evidencedRels > 0 ? 0.7 : 0.5,
+    evidencedRels === 0 ? ["award/registration/client evidence tying company to target buyers"] : [],
   );
 
   const projectFit = dim(
@@ -154,14 +169,20 @@ export function assessLead(input: AssessmentInput): LeadAssessment {
   );
 
   const notFound = input.gapSignals.filter((g) => g.finding === "not_found_in_reviewed_sources" || g.finding === "weak");
+  // Gaps are Vaultry-relevant ONLY for a genuinely CAPABLE company — a company
+  // with no DIRECT capability is not "capable with gaps", it is just thin
+  // (auditor: negative-space gaps were over-weighted). Also capped below high
+  // and never asserted as factual absence.
+  const capableWithGaps = directCaps > 0 && notFound.length > 0;
   const evidenceGapRelevance = dim(
-    // For VAULTRY relevance, gaps are OPPORTUNITY: capability + weak public evidence = high fit.
-    p && notFound.length > 0 && icpFit.score >= 0.4 ? Math.min(1, 0.4 + notFound.length * 0.15) : 0.2,
-    p && notFound.length > 0
-      ? `capable company with ${notFound.length} public-evidence gap(s): ${notFound.map((g) => g.aspect).join(", ")} — exactly Vaultry's service surface`
-      : "no assessed evidence gaps (either fully evidenced or not yet analysed)",
+    capableWithGaps ? Math.min(0.7, 0.3 + notFound.length * 0.1) : 0.15,
+    capableWithGaps
+      ? `capable company (${directCaps} direct capabilities) with ${notFound.length} public-evidence gap(s) not-found in reviewed sources: ${notFound.map((g) => g.aspect).join(", ")}`
+      : directCaps === 0
+        ? "no direct capability evidenced — gaps are not yet a qualified Vaultry signal"
+        : "no assessed evidence gaps",
     notFound.map((g) => g.aspect),
-    0.65,
+    0.6,
     p ? [] : ["gap analysis requires enrichment"],
   );
 
@@ -183,21 +204,18 @@ export function assessLead(input: AssessmentInput): LeadAssessment {
     contacts.length === 0 ? ["public contact path (human-assisted)"] : [],
   );
 
-  // Wording discipline (auditor round-1): portal/document tiers are "sourced",
-  // but a company's OWN site is self-declared — never described as buyer-official.
-  const buyerOfficialRefs = input.provenance.filter((r) => r.sourceTier === "portal_sourced").length;
   const sourcedRefs = input.provenance.filter((r) => r.sourceTier === "portal_sourced" || r.sourceTier === "document_sourced").length;
-  // Calibration (auditor round-2): evidence resting ENTIRELY on company-
-  // controlled sources caps at 0.6 — corroboration needs at least one
-  // buyer-portal ref.
+  // Calibration (auditor Move-4): portal refs here are TENDER-EXISTENCE evidence
+  // (the buyer's own tender listing), NOT independent evidence ABOUT the
+  // company. Real corroboration of the company requires an EVIDENCED buyer
+  // relationship. Without one, confidence stays capped at 0.6.
+  const corroborated = (input.evidencedBuyerRelationships ?? 0) > 0;
   const sourceConfidence = dim(
-    input.provenance.length === 0
-      ? 0
-      : (sourcedRefs / input.provenance.length) * (buyerOfficialRefs > 0 ? 1 : 0.6),
-    `${sourcedRefs}/${input.provenance.length} refs portal/document-sourced (${buyerOfficialRefs} buyer-portal; company-site refs are self-declared document tier${buyerOfficialRefs === 0 ? "; capped 0.6 — no independent buyer-side corroboration" : ""})`,
+    input.provenance.length === 0 ? 0 : (sourcedRefs / input.provenance.length) * (corroborated ? 1 : 0.6),
+    `${sourcedRefs}/${input.provenance.length} refs portal/document-sourced; ${corroborated ? "buyer relationship evidenced" : "portal refs are tender-existence only (company-side evidence is self-published) — capped 0.6"}`,
     [],
     0.9,
-    buyerOfficialRefs === 0 ? ["buyer-portal corroboration of company claims"] : [],
+    corroborated ? [] : ["independent buyer-side corroboration of company claims"],
   );
 
   const newest = input.provenance.map((r) => Date.parse(r.fetchedAt)).filter((n) => !Number.isNaN(n)).sort((a, b) => b - a)[0];

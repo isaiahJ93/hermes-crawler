@@ -122,3 +122,31 @@ describe("category matching ladder", () => {
     expect(tallies.unsupported + tallies.weak_text).toBe(1);
   });
 });
+
+// ── Move-4 auditor regressions (FSE false-positive class) ────────────────────
+
+describe("Move-4: inferred capabilities never yield the exact (curated) tier", () => {
+  it("an INFERRED parent capability cannot produce curated_taxonomy (the FSE vector)", () => {
+    // Company evidences only a CHILD (mechanical) → parent MEP is inferred.
+    const caps = capsOf(["Structural steel and pressure vessel fabrication"]);
+    expect(caps.find((c) => c.capabilityId === "cap-tax.mep")?.direct).toBe(false);
+    const m = matchOpportunity({ pkg: pkgOf("MEP works for tunnel assets"), capabilities: caps });
+    // The exact MEP node is only inferred → must NOT be curated_taxonomy; the
+    // direct child (mechanical) may legitimately carry it at strong_semantic.
+    expect(m.strength).not.toBe("curated_taxonomy");
+    expect(["strong_semantic", "weak_text", "unsupported"]).toContain(m.strength);
+  });
+
+  it("a company with NO direct capability related to the tender does not promote", () => {
+    const caps = capsOf(["Catering and facilities cleaning"]); // no taxonomy hit at all
+    const m = matchOpportunity({ pkg: pkgOf("Supply and installation of HVAC chillers"), capabilities: caps });
+    expect(PROMOTABLE_STRENGTHS.includes(m.strength)).toBe(false);
+  });
+
+  it("a DIRECT exact capability still promotes to curated_taxonomy", () => {
+    const caps = capsOf(["Electromechanical MEP contracting and installation"]);
+    expect(caps.find((c) => c.capabilityId === "cap-tax.mep")!.direct).toBe(true);
+    const m = matchOpportunity({ pkg: pkgOf("MEP works for tunnel assets"), capabilities: caps });
+    expect(m.strength).toBe("curated_taxonomy");
+  });
+});

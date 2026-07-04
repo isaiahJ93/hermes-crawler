@@ -137,3 +137,18 @@ describe("capability extraction", () => {
     expect(b.confidence).toBeGreaterThan(a.confidence);
   });
 });
+
+// ── Move-4: contact validation ───────────────────────────────────────────────
+import { validateContacts } from "../../../src/leads/enrich/contacts";
+
+describe("contact validation (Move-4)", () => {
+  it("drops ZIP+4 and too-short values ingested as phones, keeps real ones", () => {
+    const { valid, dropped } = validateContacts([
+      { kind: "phone", value: "34626-3065", evidenceText: "", sourceUrl: "https://x.ae", confidence: 0.5 },
+      { kind: "phone", value: "+971 4 347 2648", evidenceText: "", sourceUrl: "https://x.ae", confidence: 0.9 },
+      { kind: "email", value: "info@x.ae", evidenceText: "", sourceUrl: "https://x.ae", confidence: 0.9 },
+    ]);
+    expect(dropped.map((d) => d.value)).toEqual(["34626-3065"]);
+    expect(valid.map((v) => v.value)).toEqual(["+971 4 347 2648", "info@x.ae"]);
+  });
+});
