@@ -173,3 +173,41 @@ export function admitDiscoveredSource(
   }
   return { admitted: true, reason: "authoritative host retrieved via follow-through", candidate };
 }
+
+// ── Phase-5 Move 10 — search as a source-depth multiplier ───────────────────
+//
+// If a sanctioned client is configured, search fills MISSING article/document/
+// relationship evidence. Discovery-only: the underlying official source is
+// fetched before any finding is accepted; snippets never become evidence.
+// Live search stays disabled until a client is configured.
+
+export type DepthQueryPurpose =
+  | "find_official_article" | "find_award_pdf" | "find_appointment_notice"
+  | "find_buyer_category_document" | "find_procurement_plan" | "find_capability_statement"
+  | "find_official_project_reference" | "find_public_bidder_results" | "resolve_near_miss_link";
+
+export interface DepthQueryInput {
+  purpose: DepthQueryPurpose;
+  officialDomain?: string; // strongly preferred
+  project?: string;
+  company?: string;
+  buyer?: string;
+  epc?: string;
+}
+
+/** Build an official-domain-preferring depth query. */
+export function buildDepthQuery(input: DepthQueryInput): string {
+  const site = input.officialDomain ? `site:${input.officialDomain} ` : "";
+  const q = (s?: string) => (s ? `"${s.trim()}" ` : "");
+  switch (input.purpose) {
+    case "find_official_article": return `${site}${q(input.project)}award`.trim();
+    case "find_award_pdf": return `${site}${q(input.project)}filetype:pdf bidder`.trim();
+    case "find_appointment_notice": return `${site}${q(input.project)}${q(input.epc)}appointed OR EPC`.trim();
+    case "find_buyer_category_document": return `${site}category OR CPV filetype:pdf`.trim();
+    case "find_procurement_plan": return `${site}filetype:xlsx procurement plan`.trim();
+    case "find_capability_statement": return `${q(input.company)}capability statement filetype:pdf`.trim();
+    case "find_official_project_reference": return `${site}${q(input.company)}${q(input.project)}`.trim();
+    case "find_public_bidder_results": return `${site}${q(input.project)}bidder OR prequalification results`.trim();
+    case "resolve_near_miss_link": return `${q(input.company)}${q(input.buyer)}official`.trim();
+  }
+}
