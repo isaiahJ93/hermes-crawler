@@ -31,7 +31,7 @@ export interface LeadTrigger {
 
 // Decay windows (days) per trigger type — timing signals rot fast, structural
 // signals persist longer. Deterministic and documented.
-const DECAY_DAYS: Record<LeadTriggerType, number> = {
+export const DECAY_DAYS: Record<LeadTriggerType, number> = {
   contract_award: 120, new_project: 180, project_phase_change: 90,
   new_market_entry: 180, new_office: 180, leadership_hire: 90,
   procurement_hire: 90, bid_hire: 60, partnership: 120, acquisition: 180,
@@ -55,7 +55,7 @@ const EVENT_TO_TRIGGER: Partial<Record<CommercialEvent["eventType"], LeadTrigger
   regulatory_change: "regulatory_change",
 };
 
-function addDays(iso: string, days: number): string {
+export function addDaysUtc(iso: string, days: number): string {
   const d = new Date(iso);
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString();
@@ -85,7 +85,7 @@ export function triggersFromEvents(
       evidence: [provenance],
       sourceTier: provenance.sourceTier,
       confidence: Math.min(event.confidence, 0.8), // news alone never exceeds 0.8
-      expiresAt: addDays(anchor, DECAY_DAYS[type]),
+      expiresAt: addDaysUtc(anchor, DECAY_DAYS[type]),
       commercialImplication: `${event.eventType.replace(/_/g, " ")} — ${event.summary?.slice(0, 140) ?? "see evidence"}`,
       nextValidationAction: "verify on an official source (buyer/portal/register) before this trigger backs a high-priority lead",
     });
@@ -125,7 +125,7 @@ export function triggersFromOpportunities(packages: OpportunityPackage[], now: s
         evidence: [pkg.buyer.source],
         sourceTier: pkg.buyer.source.sourceTier,
         confidence: pkg.confidence,
-        expiresAt: addDays(pkg.firstSeenAt, DECAY_DAYS.contract_award),
+        expiresAt: addDaysUtc(pkg.firstSeenAt, DECAY_DAYS.contract_award),
         commercialImplication: `award published by ${pkg.buyer.name} — downstream packages + evidence pressure on the winner`,
         nextValidationAction: "identify the awarded company (document mode) and its subcontract chain",
       });
@@ -139,7 +139,7 @@ export function triggersFromOpportunities(packages: OpportunityPackage[], now: s
         evidence: [pkg.registrationOpening.source],
         sourceTier: pkg.registrationOpening.source.sourceTier,
         confidence: pkg.confidence,
-        expiresAt: addDays(now, DECAY_DAYS.supplier_registration_opening),
+        expiresAt: addDaysUtc(now, DECAY_DAYS.supplier_registration_opening),
         commercialImplication: `supplier registration window at ${pkg.buyer.name}`,
         nextValidationAction: "check which candidate companies lack this registration (evidence-gap)",
       });
