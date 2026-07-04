@@ -151,4 +151,13 @@ describe("contact validation (Move-4)", () => {
     expect(dropped.map((d) => d.value)).toEqual(["34626-3065"]);
     expect(valid.map((v) => v.value)).toEqual(["+971 4 347 2648", "info@x.ae"]);
   });
+
+  it("dedupes same-number-different-format phones (Move-4 round 2)", () => {
+    const { valid } = validateContacts([
+      { kind: "phone", value: "+971 2 634 4435", evidenceText: "", sourceUrl: "https://x.ae", confidence: 0.9 },
+      { kind: "phone", value: "+971 2 6344435", evidenceText: "", sourceUrl: "https://x.ae", confidence: 0.9 },
+    ]);
+    expect(valid).toHaveLength(1);
+  });
 });
+

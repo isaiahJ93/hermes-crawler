@@ -86,14 +86,19 @@ export function assessLead(input: AssessmentInput): LeadAssessment {
         ...(p.certifications.length > 0 ? [`${p.certifications.length} certifications (self-declared on site)`] : []),
       ]
     : [];
+  // One direct capability is "some capability" (0.25); breadth (2+) earns full
+  // weight (auditor: a single capability + a standard reference isn't a
+  // decisively-supported ICP). Confidence reflects evidence sparsity, not the
+  // profile's own high self-confidence.
+  const capWeight = directCaps >= 2 ? 0.4 : directCaps === 1 ? 0.25 : 0;
   const icpFit = p
     ? dim(
-        (directCaps > 0 ? 0.4 : 0) + (p.projectReferences.length > 0 ? 0.3 : 0) + (p.certifications.length > 0 ? 0.3 : 0),
+        capWeight + (p.projectReferences.length > 0 ? 0.3 : 0) + (p.certifications.length > 0 ? 0.3 : 0),
         icpEvidence.length > 0
           ? `site-evidenced ICP signals: ${icpEvidence.join(", ")}`
           : "no ICP signals extracted (no direct capabilities, references or certifications)",
         icpEvidence,
-        p.confidence,
+        Math.min(p.confidence, 0.4 + 0.15 * directCaps), // sparse company-controlled evidence
         directCaps === 0 ? ["no direct taxonomy capability evidenced on site"] : [],
       )
     : dim(0.1, "no enriched profile — ICP fit unassessable", [], 0.3, ["company site enrichment"]);
@@ -173,16 +178,25 @@ export function assessLead(input: AssessmentInput): LeadAssessment {
   // with no DIRECT capability is not "capable with gaps", it is just thin
   // (auditor: negative-space gaps were over-weighted). Also capped below high
   // and never asserted as factual absence.
-  const capableWithGaps = directCaps > 0 && notFound.length > 0;
+  // A single capability + website-only not-found gaps is a WATCH signal, not a
+  // compelling one (auditor: negative-space over-weighted). Only a genuinely
+  // capable company (≥2 direct capabilities) lets gaps clear the 0.5 promotion
+  // threshold; everything else stays below it.
+  const capableWithGaps = directCaps >= 1 && notFound.length > 0;
+  const gapScore = !capableWithGaps
+    ? 0.15
+    : directCaps >= 2
+      ? Math.min(0.65, 0.35 + notFound.length * 0.08)
+      : Math.min(0.4, 0.25 + notFound.length * 0.04); // 1 capability → sub-threshold
   const evidenceGapRelevance = dim(
-    capableWithGaps ? Math.min(0.7, 0.3 + notFound.length * 0.1) : 0.15,
+    gapScore,
     capableWithGaps
-      ? `capable company (${directCaps} direct capabilities) with ${notFound.length} public-evidence gap(s) not-found in reviewed sources: ${notFound.map((g) => g.aspect).join(", ")}`
+      ? `${directCaps} direct capabilit${directCaps === 1 ? "y" : "ies"} with ${notFound.length} not-found-in-reviewed-sources gap(s): ${notFound.map((g) => g.aspect).join(", ")} (internal signal — operator confirmation required before external use)`
       : directCaps === 0
         ? "no direct capability evidenced — gaps are not yet a qualified Vaultry signal"
         : "no assessed evidence gaps",
     notFound.map((g) => g.aspect),
-    0.6,
+    0.55,
     p ? [] : ["gap analysis requires enrichment"],
   );
 

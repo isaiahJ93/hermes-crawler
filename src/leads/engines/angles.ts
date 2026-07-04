@@ -174,13 +174,17 @@ export function generateAngles(input: AngleInputs): OpportunityAngle[] {
       relatedOpportunityIds: [],
       observations: [{ kind: "evidence_gap", refId: `${cid}:${g.aspect}` }],
       reasoningType: "negative_space",
-      commercialRationale: `${g.statement} For a company with real capability, this public-evidence gap is directly addressable by Vaultry's readiness services. Searched coverage: ${g.searchedCoverage[0] ?? "recorded"}.`,
+      // Negative-space wording stays internal & tentative (D5): no "directly
+      // addressable" assertion; operator must confirm before external use.
+      commercialRationale: `${g.statement} If the company holds real capability, this NOT-FOUND-in-reviewed-sources gap may be a fit for Vaultry's readiness services — operator confirmation required before any external use. Searched coverage: ${g.searchedCoverage[0] ?? "recorded"}.`,
       evidence: g.provenance,
       confidence: g.confidence * 0.8,
       uncertainty: [g.uncertainty || "public absence is weak evidence of actual absence", "not-found ≠ does-not-have"],
       disconfirmingEvidence: [],
       nextValidationActions: ["operator/consultative confirmation of the actual evidence state"],
-      humanReviewRequired: false,
+      // Negative-space angles rest on operator-confirmation-required gaps, so
+      // the angle itself carries the human-review flag (auditor consistency).
+      humanReviewRequired: true,
     });
   }
 

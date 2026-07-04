@@ -18,14 +18,31 @@ function isPlausiblePhone(value: string): boolean {
   return true;
 }
 
-/** Keep only well-formed contacts; drop malformed phones (audit trail via the
- *  returned `dropped` list). Emails/other kinds pass through unchanged. */
+// Same-number-different-format dedupe key (mirrors resolve.ts: last 8 digits).
+function phoneKey(value: string): string {
+  return (value.match(DIGITS) ?? []).join("").slice(-8);
+}
+
+/** Keep only well-formed contacts; drop malformed phones AND same-number
+ *  formatting duplicates (auditor: "+971 2 634 4435" and "+971 2 6344435" are
+ *  one number counted twice). Emails/other kinds dedupe on value. */
 export function validateContacts(contacts: PublicContact[]): { valid: PublicContact[]; dropped: PublicContact[] } {
   const valid: PublicContact[] = [];
   const dropped: PublicContact[] = [];
+  const seen = new Set<string>();
   for (const c of contacts) {
-    if (c.kind === "phone" && !isPlausiblePhone(c.value)) dropped.push(c);
-    else valid.push(c);
+    if (c.kind === "phone") {
+      if (!isPlausiblePhone(c.value)) { dropped.push(c); continue; }
+      const key = `phone:${phoneKey(c.value)}`;
+      if (seen.has(key)) { dropped.push(c); continue; }
+      seen.add(key);
+      valid.push(c);
+    } else {
+      const key = `${c.kind}:${c.value.toLowerCase().trim()}`;
+      if (seen.has(key)) { dropped.push(c); continue; }
+      seen.add(key);
+      valid.push(c);
+    }
   }
   return { valid, dropped };
 }
