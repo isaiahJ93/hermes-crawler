@@ -43,7 +43,8 @@
     "leads:pilot3": "tsx scripts/leads-pilot3.ts",
     "leads:pilot4": "tsx scripts/leads-pilot4.ts",
     "leads:pilot5": "tsx scripts/leads-pilot5.ts",
-    "leads:eval6": "tsx scripts/leads-eval6.ts"
+    "leads:eval6": "tsx scripts/leads-eval6.ts",
+    "leads:pilot6": "tsx scripts/leads-pilot6.ts"
   },
   "dependencies": {
     "bullmq": "^5.34.0",
