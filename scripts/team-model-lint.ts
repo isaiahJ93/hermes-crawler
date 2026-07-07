@@ -13,7 +13,10 @@ const PRODUCERS = [
   "tenderreadyevidence",
   "regcomplianceintel",
   "deepseekresearch",
-  "vaultrycommercialintelligence",
+  // Jurisdiction-separated Vaultry intelligence producers (profile rename +
+  // AU creation, workstream A): both reviewed by the Anthropic audit lane.
+  "vaultrygulfintelligence",
+  "vaultryaustraliaintelligence",
 ];
 // auditor → { reviews, family? }
 //   reviews: producers this auditor reviews
@@ -25,7 +28,7 @@ const AUDITORS: Record<string, { reviews: string[]; family?: string }> = {
   chiefresearcher: { reviews: ["regcomplianceintel", "deepseekresearch"] },
   requirementauditor: { reviews: ["tenderreadyevidence"] },
   "claude-code-audit": {
-    reviews: ["vaultrycommercialintelligence"],
+    reviews: ["vaultrygulfintelligence", "vaultryaustraliaintelligence"],
     family: "anthropic",
   },
 };
