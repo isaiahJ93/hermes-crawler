@@ -1,0 +1,37 @@
+{
+  "fixtureKind": "procurement_plan_list",
+  "sourceId": "src.au.austender_atm",
+  "url": "https://www.tenders.gov.au/app/list",
+  "fetchedAt": "2026-07-07T07:56:41.281Z",
+  "engine": "playwright",
+  "httpStatus": 200,
+  "title": "Annual Procurement Plan List: AusTender",
+  "textExcerpt": "Skip to main content Menu User Email Address Password Forgotten password? New User Registration Search Search Simple keyword search or To access this element change to forms mode OFF Home Annual Procurement Plan List Annual Procurement Plan List Annual Procurement Plans (APPs) provide information on significant procurements entities plan to undertake over the next twelve months. APPs include a concise strategic procurement outlook statement, which broadly discusses any key, major or strategic initiatives from which the entity expects procurements to arise. Planned Procurements (PP) provide the subject matter of the procurement, the estimated financial year quarter of the approach to market (ATM), whether the procurement will potentially allow multi-entity access, and the goods and services category code (UNSPSC code). To follow the progress of Planned Procurements of interest add them to a Watch List by clicking the star icon on the right of the Planned Procurement notice. IMPORTANT: All Planned Procurements are subject to revision, withdrawal or cancellation. Information about Planned Procurements is provided for planning purposes only and it does not represent a solicitation or constitute a request for proposal, nor is it a commitment by the Government to purchase the described property or services. You can search or view the below list of Planned Procurements, or refer to our Help and Information Site to search Future Business Opportunities. Search for a Planned Procurement List By Agency Search for a Planned Procurement Keyword Keyword Type Search All of the words All of the wordsAny of the wordsExact PhraseAll of the words Any of the words Exact Phrase Keyword searching is on agency name, planned procurement reference, description, category and ATM ID Agency Ref ID ? help Agency Reference ID To locate a specific Planned Procurement, enter the unique agency reference identifier for the Planned Procurement. Category ? help UNSPSC Category Each Planned Procurement must have a UNSPSC category. To locate Planned Procurement(s) published in a specific UNSPSC category, select the category from the list. To select multiple categories, hold down CTRL on your keyboard. -- Please select -- Donetrueinput box, type text to filter itemsSelect AllClear SelectionApparel and Luggage and Personal Care ProductsBuilding and Construction and Maintenance ServicesBuilding and Construction Machinery and AccessoriesChemicals including Bio Chemicals and Gas MaterialsCleaning Equipment and SuppliesCommercial and Military and Private Vehicles and their Accessories and ComponentsDefence and Law Enforcement and Security and Safety Equipment and SuppliesDistribution and Conditioning Systems and Equipment and ComponentsDomestic Appliances and Supplies and Consumer Electronic ProductsDrugs and Pharmaceutical ProductsEditorial and Design and Graphic and Fine Art ServicesEducation and Training ServicesElectrical Systems and Lighting and Components and Accessories and SuppliesElectronic Components and SuppliesEngineering and Research and Technology Based ServicesEnvironmental ServicesFarming and Fishing and Forestry and Wildlife Contracting ServicesFarming and Fishing and Forestry and Wildlife Machinery and AccessoriesFinancial and Insurance ServicesFood and Beverage ProductsFuels and Fuel Additives and Lubricants and Anti corrosive MaterialsFurniture and FurnishingsHealthcare ServicesIndustrial Cleaning ServicesIndustrial Manufacturing and Processing Machinery and AccessoriesIndustrial Production and Manufacturing ServicesInformation Technology Broadcasting and TelecommunicationsLaboratory and Measuring and Observing and Testing EquipmentLand and Buildings and Structures and ThroughfaresLive Plant and Animal Material and Accessories and SuppliesManagement and Business Professionals and Administrative ServicesManufacturing Components and SuppliesMaterial Handling and Conditioning and Storage Machinery and their Accessories and SuppliesMedical Equipment and ",
+  "textLength": 30034,
+  "linkSample": [
+    "https://www.tenders.gov.au/",
+    "https://www.tenders.gov.au/InfoLinks",
+    "https://www.tenders.gov.au/RegisteredUser/Register",
+    "https://www.tenders.gov.au/RegisteredUser/ForgotPassword",
+    "https://www.tenders.gov.au/atm",
+    "https://www.tenders.gov.au/cn/search",
+    "https://www.tenders.gov.au/son/search",
+    "https://www.tenders.gov.au/app/list",
+    "https://www.tenders.gov.au/senateorder/list",
+    "https://www.tenders.gov.au/help/redirect",
+    "https://www.tenders.gov.au/reports/list",
+    "https://www.tenders.gov.au/infolinks/agencylist",
+    "https://www.tenders.gov.au/infolinks/relatedlinklist",
+    "https://www.tenders.gov.au/infolinks/policydocslist",
+    "https://www.tenders.gov.au/infolinks/documentlist",
+    "https://www.tenders.gov.au/infolinks/termsofuse",
+    "https://www.tenders.gov.au/infolinks/privacystatement",
+    "https://www.tenders.gov.au/infolinks/accessibilitystatement",
+    "https://help.tenders.gov.au/getting-started-with-austender/information-made-easy/future-business-opportunities/",
+    "https://www.tenders.gov.au/App/List?Tab=Search%20for%20a%20Planned%20Procurement"
+  ],
+  "provenance": {
+    "sourceTier": "portal_sourced",
+    "retrievalTier": "browser_retrieval"
+  }
+}

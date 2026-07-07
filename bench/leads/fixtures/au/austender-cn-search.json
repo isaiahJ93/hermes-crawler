@@ -1,0 +1,38 @@
+{
+  "fixtureKind": "cn_list",
+  "sourceId": "src.au.austender_cn",
+  "url": "https://www.tenders.gov.au/cn/search",
+  "fetchedAt": "2026-07-07T07:55:07.323Z",
+  "engine": "playwright",
+  "httpStatus": 200,
+  "title": "Contract Notices: AusTender",
+  "textExcerpt": "Skip to main content Menu User Email Address Password Forgotten password? New User Registration Search Search Simple keyword search or To access this element change to forms mode OFF Home Contract Notices Contract Notices A Contract Notice (CN) is reported on AusTender as a result of a contract being awarded by an Australian Government agency at or above the relevant reporting threshold value of $10,000 (inc. GST) for the majority of Australian Government entities. A Contract Notice displays details of the contract, including the contract period, value and the supplier. You can search or view the below list of contracts, or refer to our Help and Information Site for further insights on Contract Notices. Step 1 of 2 Search Criteria Step 1 of 2 Search Criteria 1 Search Criteria 2 Results View by Publish Date Contract Notices ? help View by Publish Date Select a date range to view recently published Contract Notices. 05-Jul-2026 to 11-Jul-2026 05-Jul-2026 to 11-Jul-202628-Jun-2026 to 04-Jul-202621-Jun-2026 to 27-Jun-202605-Jul-2026 to 11-Jul-2026 28-Jun-2026 to 04-Jul-2026 21-Jun-2026 to 27-Jun-2026 View Advanced Search Keyword ? help Locate by Keyword To locate a Contract Notice using keyword(s), enter keyword in the field. Use the drop down menu to specify an exact phrase, any of the words or all of the words. Keyword Type Search All of the words All of the wordsAny of the wordsExact PhraseAll of the words Any of the words Exact Phrase CN ID (Include the prefix 'CN') ? help Locate by CN ID If known, Enter the AusTender Contract Notice identifier (CN ID) in the field. The CNID must contain the prefix 'CN'. Filter By Status Current Closed or Date Type Publish Date Start Date End Date Execution Date Date Range ? help View by Date Type and Range Use the calendar selectors to locate Contract Notices (CN) with a publish date, start date, end date or execution date between a specified date range. Once you have selected a Date Type you can specify a Date Range using the calendar selectors. The Date Range will filter Contract Notices between the specified range. Publish date - the date the CN was published Start date - the date the contract commenced End date - the date the contract ceases Execution date - the date the contract was entered into fromEnter date in the format dd-Mmm-yyyy toEnter date in the format dd-Mmm-yyyy Filter by Supplier Supplier Name ? help Filter by Supplier Name If known, enter the name of a supplier listed on a Contract Notice. Supplier ABN ? help Filter by Supplier ABN If known, enter the ABN of a supplier listed on a Contract Notice. ABN filtering is an exact match so please ensure you enter the entire 11 digit ABN. Value Range (AUD) ? help Filter by Contract Value Range To locate Contract Notices filtered by the contract value, enter the value ranges. Do not include the dollar ($) sign, commas (,) or any other characters. Value must be numeric only. from $ to $ ATM ID ? help Filter by ATM ID If known, enter the ATM ID linked to ",
+  "textLength": 9290,
+  "linkSample": [
+    "https://www.tenders.gov.au/",
+    "https://www.tenders.gov.au/InfoLinks",
+    "https://www.tenders.gov.au/RegisteredUser/Register",
+    "https://www.tenders.gov.au/RegisteredUser/ForgotPassword",
+    "https://www.tenders.gov.au/atm",
+    "https://www.tenders.gov.au/cn/search",
+    "https://www.tenders.gov.au/son/search",
+    "https://www.tenders.gov.au/app/list",
+    "https://www.tenders.gov.au/senateorder/list",
+    "https://www.tenders.gov.au/help/redirect",
+    "https://www.tenders.gov.au/reports/list",
+    "https://www.tenders.gov.au/infolinks/agencylist",
+    "https://www.tenders.gov.au/infolinks/relatedlinklist",
+    "https://www.tenders.gov.au/infolinks/policydocslist",
+    "https://www.tenders.gov.au/infolinks/documentlist",
+    "https://www.tenders.gov.au/infolinks/termsofuse",
+    "https://www.tenders.gov.au/infolinks/privacystatement",
+    "https://www.tenders.gov.au/infolinks/accessibilitystatement",
+    "https://help.tenders.gov.au/getting-started-with-austender/information-made-easy/",
+    "http://creativecommons.org/licenses/by/3.0/au/",
+    "https://creativecommons.org/licenses/by/3.0/au/"
+  ],
+  "provenance": {
+    "sourceTier": "portal_sourced",
+    "retrievalTier": "browser_retrieval"
+  }
+}

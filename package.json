@@ -49,6 +49,7 @@
     "leads:pilot7": "tsx scripts/leads-pilot7.ts",
     "leads:eval8": "tsx scripts/leads-eval8.ts",
     "leads:pilot8": "tsx scripts/leads-pilot8.ts",
+    "leads:eval-au": "tsx scripts/leads-eval-au.ts",
     "leads:eval8_1": "tsx scripts/leads-eval8_1.ts",
     "leads:pilot8_1": "tsx scripts/leads-pilot8_1.ts"
   },

@@ -1,0 +1,37 @@
+{
+  "fixtureKind": "standing_offer_panel",
+  "sourceId": "src.au.austender_cn",
+  "url": "https://www.tenders.gov.au/son/search",
+  "fetchedAt": "2026-07-07T07:56:44.000Z",
+  "engine": "playwright",
+  "httpStatus": 200,
+  "title": "Standing Offer Notices: AusTender",
+  "textExcerpt": "Skip to main content Menu User Email Address Password Forgotten password? New User Registration Search Search Simple keyword search or To access this element change to forms mode OFF Home Standing Offer Notices Standing Offer Notices A Standing Offer Notice (SON) is reported on AusTender when a standing offer arrangement is established. This arrangement is a continuing offer to a supplier or suppliers to provide specified goods or services over a nominated period, and includes Panels. The Notice displays the details of the arrangement, including participating suppliers and agencies. Step 1 of 2 Search Criteria Step 1 of 2 Search Criteria 1 Search Criteria 2 Results View by Publish Date Standing Offer Notices ? help View by Publish Date Select a date range to view recently published Standing Offer Notices. 05-Jul-2026 to 11-Jul-2026 05-Jul-2026 to 11-Jul-202628-Jun-2026 to 04-Jul-202621-Jun-2026 to 27-Jun-202605-Jul-2026 to 11-Jul-2026 28-Jun-2026 to 04-Jul-2026 21-Jun-2026 to 27-Jun-2026 View Advanced Search Keyword ? help Locate by Keyword To locate a Standing Offer Notice using keyword(s), enter keyword in the field. Use the drop down menu to specify an exact phrase, any of the words or all of the words. Keyword Type Search All of the words All of the wordsAny of the wordsExact PhraseAll of the words Any of the words Exact Phrase SON ID (Include the prefix 'SON') ? help Locate by SON ID If known, enter the AusTender Standing Offer Notice identifier (SON ID) in the field. The SON ID must contain the prefix ‘SON’. Filter By Status ? help Filter by Status To locate Standing Offer Notices that have not reached their end date, select ‘Current’. To locate Standing Offer Notices with an end date that has been reached, select ‘Closed’. Current Closed or Date Type ? help Filter by Date Type Use the calendar selectors to locate Standing Offer Notices (SON) with a publish date, start date or end date between a specified date range. Once you have selected a Date Type you can specify a Date Range using the calendar selectors. Publish date – the date the SON was published Start date – the date the standing offer commenced End date – the date the standing offer ceases Publish Date Start Date End Date Date Range ? help Filter by Date Range After selecting a Date Type, use the calendar selectors to specify a Date Range. The Date Range will filter Standing Offer Notices between the specified range. fromEnter date in the format dd-Mmm-yyyy toEnter date in the format dd-Mmm-yyyy Multi Agency Access ? help Filter by Multi Agency Access To locate Standing Offer Notices by Multi Agency Access that may be shared by one or more agencies, select 'Yes'. To locate Standing Offer Notices that are not shared by any other agency, select 'No'. -- Please select -- -- Please select --YesNo-- Please select ---- Please select -- Yes No Panel Arrangement ? help Filter by Panel Arrangement The ‘Panel Arrangement’ field indicates that the Standing Offer Notice (SON) is a panel arrangement. If you want to search on all SONs, do not include ‘Panel Arrangement’ in the search criteria. -- Please select -- -- Please select --YesNo-- Please select ---- Please select -- Yes No Filter by Supplier Supplier Name ? help Filter by Supplier If known, enter the name of a supplier listed on a Standing Offer Notice. Supplier ABN ? help Filter by Supplier ABN If known, enter the ABN of a supplier listed on a Standing Offer Notice. ABN filtering is an exact match so please ensure you enter the entire 11 digit ABN. Category ? help Filter by UNSPSC Category Each Standing Offer Notice (SON) must have a UNSPSC category. To locate SONs published in a specific UNSPSC category, select the category from the list. To select multiple categories, hold down CTRL on your keyboard. -- Please select -- Donetrueinput box, type text to filter itemsSelect AllClear SelectionApparel and Luggage and Personal Care ProductsBuilding and Construction and Maintenance ServicesBuilding and Construction Machi",
+  "textLength": 9897,
+  "linkSample": [
+    "https://www.tenders.gov.au/",
+    "https://www.tenders.gov.au/InfoLinks",
+    "https://www.tenders.gov.au/RegisteredUser/Register",
+    "https://www.tenders.gov.au/RegisteredUser/ForgotPassword",
+    "https://www.tenders.gov.au/atm",
+    "https://www.tenders.gov.au/cn/search",
+    "https://www.tenders.gov.au/son/search",
+    "https://www.tenders.gov.au/app/list",
+    "https://www.tenders.gov.au/senateorder/list",
+    "https://www.tenders.gov.au/help/redirect",
+    "https://www.tenders.gov.au/reports/list",
+    "https://www.tenders.gov.au/infolinks/agencylist",
+    "https://www.tenders.gov.au/infolinks/relatedlinklist",
+    "https://www.tenders.gov.au/infolinks/policydocslist",
+    "https://www.tenders.gov.au/infolinks/documentlist",
+    "https://www.tenders.gov.au/infolinks/termsofuse",
+    "https://www.tenders.gov.au/infolinks/privacystatement",
+    "https://www.tenders.gov.au/infolinks/accessibilitystatement",
+    "http://creativecommons.org/licenses/by/3.0/au/",
+    "https://creativecommons.org/licenses/by/3.0/au/"
+  ],
+  "provenance": {
+    "sourceTier": "portal_sourced",
+    "retrievalTier": "browser_retrieval"
+  }
+}

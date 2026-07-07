@@ -36,8 +36,8 @@ export function parseAuDeadline(raw: string): AuDeadline {
     out.timezoneLabel = tz.label;
     out.timezone = tz.iana;
   }
-  // "21 Jul 2026" / "21 July 2026"
-  const d = raw.match(/\b(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{4})\b/i);
+  // "21 Jul 2026" / "21 July 2026" / AusTender's "8-Jul-2026"
+  const d = raw.match(/\b(\d{1,2})[\s-](jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s-](\d{4})\b/i);
   // "2:00 pm" / "14:00"
   const t = raw.match(/\b(\d{1,2})[:.](\d{2})\s*(am|pm)?\b/i);
   if (d) {

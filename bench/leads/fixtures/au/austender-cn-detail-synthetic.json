@@ -1,0 +1,19 @@
+{
+  "fixtureKind": "cn_detail_award",
+  "sourceId": "src.au.austender_cn",
+  "url": "synthetic://austender-cn-detail",
+  "fetchedAt": "2026-07-07T00:00:00Z",
+  "engine": "synthetic",
+  "syntheticOrReal": "SYNTHETIC",
+  "syntheticNote": "CN detail pages exist behind AusTender's interactive search form; a bounded parameterised probe returned the form, not results (honest limitation on src.au.austender_cn). This fixture is MODELLED on the real CN page structure (field labels verified against the live CN search page + the public AusTender field vocabulary) and is labelled synthetic per the gold-corpus discipline. Replace with a captured CN detail when a listing route is verified.",
+  "title": "Contract Notice View - CN4099001: AusTender (SYNTHETIC)",
+  "textExcerpt": "Contract Notice View - CN4099001 CN ID: CN4099001 Agency: Department of Infrastructure, Transport, Regional Development, Communications and the Arts Publish Date: 15-Jun-2026 Category: 72141000 - Heavy construction services Contract Period: 1-Jul-2026 to 30-Jun-2028 Contract Value (AUD): $2,500,000.00 Description: Regional water infrastructure works package. Procurement Method: Open tender ATM ID: ATM26/1881 Supplier Name: Acme Civil Pty Ltd Supplier ABN: 51 824 753 556 Supplier Address: Sydney NSW Confidentiality: No",
+  "table": {
+    "headers": ["Supplier Name", "ABN", "Agency", "CN ID", "ATM ID", "State", "Contract Value", "Status"],
+    "rows": [
+      ["Acme Civil Pty Ltd", "51 824 753 556", "Department of Infrastructure", "CN4099001", "ATM26/1881", "NSW", "AUD 2,500,000", "Awarded"],
+      ["Beta Water Pty Ltd", "53 004 085 616", "Department of Infrastructure", "CN4099002", "ATM26/1881", "NSW", "AUD 900,000", "bidder"]
+    ],
+    "contextText": "Contract notices awarded"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "fixtureKind": "atm_detail",
+  "sourceId": "src.au.austender_atm",
+  "url": "https://www.tenders.gov.au/Atm/Show/687c4137-3e6f-4eea-a1b0-071cdb03669c",
+  "fetchedAt": "2026-07-07T07:55:04.511Z",
+  "engine": "playwright",
+  "httpStatus": 200,
+  "title": "Current ATM View - AIMSRFT785: AusTender",
+  "textExcerpt": "Skip to main content Menu User Email Address Password Forgotten password? New User Registration Search Search Simple keyword search or To access this element change to forms mode OFF Home Current ATM View - AIMSRFT785 Current ATM View - AIMSRFT785 AIMS NT Small Research Vessel Replacement Contact Details Mark Chinkin Email Address: tenders@aims.gov.au ATM Documents Lodgement Page ATM ID: AIMSRFT785 Agency: Australian Institute of Marine Science Category: 25111500 - Commercial marine craft Close Date & Time: 10-Jul-2026 4:00 pm (ACT Local Time) Show close time for other time zones Publish Date: 27-Apr-2026 Location: QLD ATM Type: Request for Tender Multi Agency Access: No Panel Arrangement: No Multi-stage: No Description: The Australian Institute of Marine Science (AIMS) requires the design, construction, supply, and delivery of a new fit for purpose small research vessel (the “Vessel”) to be delivered to AIMS Darwin, Northern Territory. The purpose of this Request for Tender (RFT) is to seek tender responses from Vessel Constructors to provide a Vessel that will enable continued support for AIMS marine operations through its small vessel fleet in the Northern Territory, which supports a wide variety of research and maintenance teams. The Vessel is intended to be used across all marine, estuarine and river systems across the Northern Territory. The Vessel will be used for launch and retrieval of scientific equipment, scientific surveys, towing, and vessel transfers to larger research and charter vessels. Other Instructions: Conditions for Participation: Refer RFT Preconditions and Conditions of Tender. Timeframe for Delivery: By June 2028 Estimated Value (AUD): From $300,000.00 to $400,000.00 Address for Lodgement: AusTender at www.tenders.gov.au in accordance with instructions in Request documentation Addenda Available: View Addenda Contact Details Mark Chinkin Email Address: tenders@aims.gov.au ATM Documents Lodgement Page",
+  "textLength": 1957,
+  "linkSample": [
+    "https://www.tenders.gov.au/",
+    "https://www.tenders.gov.au/InfoLinks",
+    "https://www.tenders.gov.au/RegisteredUser/Register",
+    "https://www.tenders.gov.au/RegisteredUser/ForgotPassword",
+    "https://www.tenders.gov.au/atm",
+    "https://www.tenders.gov.au/cn/search",
+    "https://www.tenders.gov.au/son/search",
+    "https://www.tenders.gov.au/app/list",
+    "https://www.tenders.gov.au/senateorder/list",
+    "https://www.tenders.gov.au/help/redirect",
+    "https://www.tenders.gov.au/reports/list",
+    "https://www.tenders.gov.au/infolinks/agencylist",
+    "https://www.tenders.gov.au/infolinks/relatedlinklist",
+    "https://www.tenders.gov.au/infolinks/policydocslist",
+    "https://www.tenders.gov.au/infolinks/documentlist",
+    "https://www.tenders.gov.au/infolinks/termsofuse",
+    "https://www.tenders.gov.au/infolinks/privacystatement",
+    "https://www.tenders.gov.au/infolinks/accessibilitystatement",
+    "mailto:tenders@aims.gov.au",
+    "https://www.tenders.gov.au/Atm/ViewDocuments/687c4137-3e6f-4eea-a1b0-071cdb03669c",
+    "https://www.tenders.gov.au/Atm/ResponseLodgeForm/687c4137-3e6f-4eea-a1b0-071cdb03669c?Link=Lodgement%20Page",
+    "https://www.tenders.gov.au/TimeZone?CloseDateTime=07%2F10%2F2026%2016%3A00%3A00",
+    "http://creativecommons.org/licenses/by/3.0/au/",
+    "https://creativecommons.org/licenses/by/3.0/au/"
+  ],
+  "provenance": {
+    "sourceTier": "portal_sourced",
+    "retrievalTier": "browser_retrieval"
+  }
+}
