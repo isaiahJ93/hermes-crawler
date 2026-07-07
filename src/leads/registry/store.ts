@@ -20,8 +20,8 @@ export async function syncSeed(): Promise<{ inserted: number; kept: number }> {
     // Seed inserts new sources; existing rows keep their mutable state
     // (enabled, health) and only refresh descriptive fields.
     const res = await pool.query(
-      `INSERT INTO leads_sources (source_id, record) VALUES ($1, $2)
-       ON CONFLICT (source_id) DO UPDATE SET record = leads_sources.record || $3, updated_at = now()
+      `INSERT INTO leads_sources (source_id, record, jurisdiction) VALUES ($1, $2, $4)
+       ON CONFLICT (source_id) DO UPDATE SET record = leads_sources.record || $3, jurisdiction = $4, updated_at = now()
        RETURNING (xmax = 0) AS inserted`,
       [
         s.sourceId,
@@ -33,7 +33,9 @@ export async function syncSeed(): Promise<{ inserted: number; kept: number }> {
           name: s.name,
           knownLimitations: s.knownLimitations,
           provenancePolicy: s.provenancePolicy,
+          ...(s.jurisdiction ? { jurisdiction: s.jurisdiction } : {}),
         }),
+        s.jurisdiction ?? "gulf",
       ],
     );
     if (res.rows[0]?.inserted) inserted++;
@@ -42,9 +44,11 @@ export async function syncSeed(): Promise<{ inserted: number; kept: number }> {
   return { inserted, kept };
 }
 
-export async function listSources(): Promise<ResearchSource[]> {
+export async function listSources(jurisdiction?: "gulf" | "australia"): Promise<ResearchSource[]> {
   await ensureLeadsSchema();
-  const res = await pool.query(`SELECT record FROM leads_sources ORDER BY source_id`);
+  const res = jurisdiction
+    ? await pool.query(`SELECT record FROM leads_sources WHERE jurisdiction = $1 ORDER BY source_id`, [jurisdiction])
+    : await pool.query(`SELECT record FROM leads_sources ORDER BY source_id`);
   return res.rows.map((r) => r.record as ResearchSource);
 }
 
@@ -76,8 +80,8 @@ export interface SourceOutcome {
 export async function recordOutcome(o: SourceOutcome): Promise<void> {
   await ensureLeadsSchema();
   await pool.query(
-    `INSERT INTO leads_source_outcomes (source_id, mission_id, outcome, meaningful, latency_ms, cost_usd, failure_class)
-     VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+    `INSERT INTO leads_source_outcomes (source_id, mission_id, outcome, meaningful, latency_ms, cost_usd, failure_class, jurisdiction)
+     VALUES ($1,$2,$3,$4,$5,$6,$7, coalesce((SELECT jurisdiction FROM leads_sources WHERE source_id = $1), 'gulf'))`,
     [o.sourceId, o.missionId ?? null, o.outcome, o.meaningful ?? null, o.latencyMs ?? null, o.costUsd ?? null, o.failureClass ?? null],
   );
   const stats = await pool.query(

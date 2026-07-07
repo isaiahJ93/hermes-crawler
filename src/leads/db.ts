@@ -77,6 +77,22 @@ export function ensureLeadsSchema(): Promise<void> {
         );
         CREATE INDEX IF NOT EXISTS idx_outcomes_source ON leads_source_outcomes (source_id, at DESC);
       `);
+      // ── D3: jurisdiction partitioning (ADDITIVE — never a rewrite) ──────────
+      // Every pre-overlay row is Gulf by construction, so the column lands with
+      // DEFAULT 'gulf' (PostgreSQL fast default: no table rewrite, no data
+      // mutation). New Australian rows are stamped 'australia' by their writers;
+      // cross-jurisdiction edges are refused in graph/store.ts.
+      await pool.query(`
+        ALTER TABLE leads_sources         ADD COLUMN IF NOT EXISTS jurisdiction text NOT NULL DEFAULT 'gulf';
+        ALTER TABLE leads_missions        ADD COLUMN IF NOT EXISTS jurisdiction text NOT NULL DEFAULT 'gulf';
+        ALTER TABLE leads_entities        ADD COLUMN IF NOT EXISTS jurisdiction text NOT NULL DEFAULT 'gulf';
+        ALTER TABLE leads_relationships   ADD COLUMN IF NOT EXISTS jurisdiction text NOT NULL DEFAULT 'gulf';
+        ALTER TABLE leads_source_outcomes ADD COLUMN IF NOT EXISTS jurisdiction text NOT NULL DEFAULT 'gulf';
+        CREATE INDEX IF NOT EXISTS idx_sources_jurisdiction  ON leads_sources (jurisdiction);
+        CREATE INDEX IF NOT EXISTS idx_missions_jurisdiction ON leads_missions (jurisdiction);
+        CREATE INDEX IF NOT EXISTS idx_entities_jurisdiction ON leads_entities (jurisdiction);
+        CREATE INDEX IF NOT EXISTS idx_rel_jurisdiction      ON leads_relationships (jurisdiction);
+      `);
     })();
   }
   return ensured;

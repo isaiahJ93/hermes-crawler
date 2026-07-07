@@ -32,8 +32,10 @@ export const GRAPH_RELATIONS: readonly GraphRelation[] = [
 ];
 
 export interface GraphEntity {
-  entityId: string; // '<type-prefix>.<slug>' — strong-key derived where possible
+  entityId: string; // '<type-prefix>.<slug>' — strong-key derived where possible; AU rows carry the 'au:' prefix (D3)
   entityType: GraphEntityType;
+  /** D3 partition; absent = "gulf" (legacy rows are Gulf by construction). */
+  jurisdiction?: "gulf" | "australia";
   name: string;
   strongKeys?: {
     rootDomain?: string;
@@ -50,6 +52,9 @@ export interface GraphEdge {
   fromId: string;
   rel: GraphRelation;
   toId: string;
+  /** D3 partition; derived from the endpoint ids and enforced — a cross-
+   *  jurisdiction edge is a hard error, never written. */
+  jurisdiction?: "gulf" | "australia";
   provenance: SourceRef[]; // every edge carries provenance — no bare assertions
   confidence: number;
   conflicting?: boolean;

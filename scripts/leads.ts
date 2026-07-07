@@ -17,6 +17,7 @@
 //   npm run leads -- performance
 //   npm run leads -- provenance <entityId>
 
+import "./lib/dotenv"; // FIRST: .env pin (DATABASE_URL) before the pool initialises
 import { readFileSync } from "node:fs";
 import { closeDb, pool } from "../src/db/pg";
 import { compileResearchPlan } from "../src/leads/plan/compiler";

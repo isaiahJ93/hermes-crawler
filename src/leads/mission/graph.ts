@@ -29,11 +29,11 @@ const MAX_BRANCH_DEPTH = 3;
 export async function createMission(plan: ResearchPlan, budget?: unknown): Promise<void> {
   await ensureLeadsSchema();
   await pool.query(
-    `INSERT INTO leads_missions (mission_id, objective, plan, budget) VALUES ($1,$2,$3,$4)
+    `INSERT INTO leads_missions (mission_id, objective, plan, budget, jurisdiction) VALUES ($1,$2,$3,$4,$5)
      ON CONFLICT (mission_id) DO NOTHING`,
-    [plan.missionId, plan.objective, JSON.stringify(plan), budget ? JSON.stringify(budget) : null],
+    [plan.missionId, plan.objective, JSON.stringify(plan), budget ? JSON.stringify(budget) : null, plan.jurisdiction ?? "gulf"],
   );
-  await logEvent(plan.missionId, "mission_created", { taskCount: plan.tasks.length, planVersion: 1 });
+  await logEvent(plan.missionId, "mission_created", { taskCount: plan.tasks.length, planVersion: 1, ...(plan.jurisdiction ? { jurisdiction: plan.jurisdiction } : {}) });
 }
 
 export async function getMission(missionId: string): Promise<{ plan: ResearchPlan; status: MissionStatus; planVersion: number } | undefined> {

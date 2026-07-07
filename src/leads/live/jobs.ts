@@ -21,6 +21,8 @@ export type JobKind =
 export interface DurableJob {
   jobId: string; // deterministic key (idempotent)
   kind: JobKind;
+  /** D3 partition; absent = "gulf" (legacy). AU jobs are stamped "australia". */
+  jurisdiction?: "gulf" | "australia";
   missionId?: string;
   state: JobState;
   payload: Record<string, unknown>;
@@ -57,6 +59,11 @@ export function ensureJobsSchema(): Promise<void> {
       CREATE INDEX IF NOT EXISTS idx_jobs_state ON leads_jobs (state);
       CREATE INDEX IF NOT EXISTS idx_jobs_mission ON leads_jobs (mission_id);
     `);
+    // D3: jurisdiction partition (additive; legacy rows default gulf).
+    await pool.query(`
+      ALTER TABLE leads_jobs ADD COLUMN IF NOT EXISTS jurisdiction text NOT NULL DEFAULT 'gulf';
+      CREATE INDEX IF NOT EXISTS idx_jobs_jurisdiction ON leads_jobs (jurisdiction);
+    `);
   });
 }
 
@@ -71,11 +78,11 @@ export function jobKey(kind: JobKind, missionId: string | undefined, salient: st
 export async function enqueueJob(job: Omit<DurableJob, "state" | "attempts" | "createdAt" | "updatedAt">): Promise<{ created: boolean }> {
   await ensureJobsSchema();
   const res = await pool.query(
-    `INSERT INTO leads_jobs (job_id, kind, mission_id, payload, dependencies, max_attempts)
-     VALUES ($1,$2,$3,$4,$5,$6)
+    `INSERT INTO leads_jobs (job_id, kind, mission_id, payload, dependencies, max_attempts, jurisdiction)
+     VALUES ($1,$2,$3,$4,$5,$6,$7)
      ON CONFLICT (job_id) DO NOTHING
      RETURNING job_id`,
-    [job.jobId, job.kind, job.missionId ?? null, JSON.stringify(job.payload), JSON.stringify(job.dependencies ?? []), job.maxAttempts ?? 3],
+    [job.jobId, job.kind, job.missionId ?? null, JSON.stringify(job.payload), JSON.stringify(job.dependencies ?? []), job.maxAttempts ?? 3, job.jurisdiction ?? "gulf"],
   );
   return { created: (res.rowCount ?? 0) > 0 };
 }
