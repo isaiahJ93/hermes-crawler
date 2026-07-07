@@ -21,6 +21,7 @@ const JURISDICTION_BY_ISO2: Record<string, Jurisdiction> = {
   BH: "BH",
   OM: "OM",
   KW: "KW",
+  AU: "AU", // D1: Australia is first-class, never GLOBAL
 };
 
 // How the adapter actually reached the source → retrieval tier (design note).

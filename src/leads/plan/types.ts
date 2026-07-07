@@ -18,6 +18,11 @@ export interface ResearchBudget {
 export interface ResearchMissionInput {
   missionId: string;
   objective: string;
+  /** D2 jurisdiction scope. When set, compilation is FAIL-CLOSED: geography
+   *  must resolve inside this jurisdiction, only this jurisdiction's registry
+   *  slice is eligible, and an empty slice is an error (never match-all).
+   *  Absent = legacy (Gulf-era) behaviour, byte-for-byte unchanged. */
+  jurisdiction?: "gulf" | "australia";
   geographies?: string[];
   sectors?: string[];
   buyerTargets?: string[];
@@ -141,6 +146,9 @@ export interface RevisionTrigger {
 export interface ResearchPlan {
   missionId: string;
   objective: string;
+  /** Present iff the mission was jurisdiction-scoped (D2); stamped through to
+   *  graph rows, artifacts and review queues. */
+  jurisdiction?: "gulf" | "australia";
   questions: ResearchQuestion[];
   hypotheses: ResearchHypothesis[];
   targetEntities: TargetEntity[];

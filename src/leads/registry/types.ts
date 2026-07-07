@@ -44,6 +44,9 @@ export interface ResearchSource {
   name: string;
   sourceType: SourceType;
   authority: SourceAuthority;
+  /** Registry slice this source belongs to (D2/B1). Absent = "gulf" (every
+   *  pre-overlay source is Gulf by construction; nothing is rewritten). */
+  jurisdiction?: "gulf" | "australia";
   geographies: string[];
   sectors: string[];
   entityTypes: string[];

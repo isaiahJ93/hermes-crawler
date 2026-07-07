@@ -103,7 +103,7 @@ export const REQUIREMENT_CATEGORIES: readonly RequirementCategory[] = [
   "other",
 ];
 
-export type Jurisdiction = "UAE" | "KSA" | "QA" | "BH" | "OM" | "KW" | "GLOBAL";
+export type Jurisdiction = "UAE" | "KSA" | "QA" | "BH" | "OM" | "KW" | "AU" | "GLOBAL";
 
 export const JURISDICTIONS: readonly Jurisdiction[] = [
   "UAE",
@@ -112,6 +112,7 @@ export const JURISDICTIONS: readonly Jurisdiction[] = [
   "BH",
   "OM",
   "KW",
+  "AU", // Australia (D1 — never collapses to GLOBAL)
   "GLOBAL",
 ];
 

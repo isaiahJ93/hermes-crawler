@@ -7,6 +7,9 @@
 // are generated per source class × workstream × mode.
 
 import type { ResearchSource } from "../registry/types";
+import {
+  JurisdictionScopeError, deriveAustralianGeographies, effectiveJurisdiction, jurisdictionOfGeo,
+} from "../jurisdiction";
 import { MODE_STRATEGIES, type ResearchMode } from "./modes";
 import type {
   CoverageDimension,
@@ -93,6 +96,10 @@ export function deriveGeographies(objective: string, explicit?: string[]): strin
     saudi: "SA", ksa: "SA", qatar: "QA", bahrain: "BH", oman: "OM", kuwait: "KW",
   };
   const hits = Object.entries(map).filter(([k]) => text.includes(k)).map(([, v]) => v);
+  // D1: Australian tokens are word-bounded (never substrings) and short state
+  // codes are case-sensitive — see src/leads/jurisdiction.ts. Purely additive:
+  // objectives without Australian tokens derive exactly what they always did.
+  hits.push(...deriveAustralianGeographies(objective));
   return [...new Set(hits)];
 }
 
@@ -104,6 +111,35 @@ export function compileResearchPlan(
   const geos = deriveGeographies(input.objective, input.geographies);
   const sectors = deriveSectors(input.objective, input.sectors);
   const modes = DEPTH_MODES[depth];
+
+  // ── D2: FAIL-CLOSED jurisdiction scope ──────────────────────────────────────
+  // Only when the mission is jurisdiction-scoped. Unscoped legacy missions keep
+  // the pre-overlay behaviour byte-for-byte (including empty-geos = match-all).
+  let scopedRegistry = registry;
+  if (input.jurisdiction) {
+    const jur = input.jurisdiction;
+    if (geos.length === 0) {
+      throw new JurisdictionScopeError(
+        `mission ${input.missionId}: objective geography is UNRESOLVED for a ${jur}-scoped mission — empty geography never means match-all; name the market explicitly`,
+        { missionId: input.missionId, jurisdiction: jur, kind: "unresolved_geography" },
+      );
+    }
+    const foreign = geos.filter((g) => jurisdictionOfGeo(g) !== jur);
+    if (foreign.length > 0) {
+      throw new JurisdictionScopeError(
+        `mission ${input.missionId}: geography [${foreign.join(", ")}] resolves OUTSIDE the ${jur} jurisdiction — cross-jurisdiction missions are not compiled`,
+        { missionId: input.missionId, jurisdiction: jur, kind: "foreign_geography" },
+      );
+    }
+    scopedRegistry = registry.filter((s) => effectiveJurisdiction(s.jurisdiction) === jur);
+    const eligibleScoped = scopedRegistry.filter((s) => matchGeo(s, geos) && matchSector(s, sectors));
+    if (eligibleScoped.length === 0) {
+      throw new JurisdictionScopeError(
+        `mission ${input.missionId}: the ${jur} registry slice has NO eligible source for geos=[${geos.join(", ")}] sectors=[${sectors.join(", ")}] — admit sources first; the plan will not silently widen`,
+        { missionId: input.missionId, jurisdiction: jur, kind: "empty_source_slice" },
+      );
+    }
+  }
 
   // ── Questions: one per lead dimension, parameterised by the mission ────────
   const questions: ResearchQuestion[] = LEAD_DIMENSIONS.map((dim, i) => ({
@@ -156,8 +192,8 @@ export function compileResearchPlan(
     })),
   ];
 
-  // ── Source classes from the live registry ───────────────────────────────────
-  const eligible = registry.filter((s) => matchGeo(s, geos) && matchSector(s, sectors));
+  // ── Source classes from the live registry (jurisdiction slice when scoped) ──
+  const eligible = scopedRegistry.filter((s) => matchGeo(s, geos) && matchSector(s, sectors));
   const classMap = new Map<string, PlannedSourceClass>();
   for (const s of eligible) {
     const blockedOrLogin = s.accessMethod === "blocked" || s.loginRequired || !s.enabled;
@@ -397,6 +433,7 @@ export function compileResearchPlan(
   return {
     missionId: input.missionId,
     objective: input.objective,
+    ...(input.jurisdiction ? { jurisdiction: input.jurisdiction } : {}),
     questions,
     hypotheses,
     targetEntities,
