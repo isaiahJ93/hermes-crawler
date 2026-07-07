@@ -29,24 +29,40 @@ export interface ProcurementTableRecord {
   amount?: number;
   currency?: string;
   status?: string;
+  // ── D5: Australian procurement-table columns (additive; absent on Gulf docs) ─
+  abn?: string; // 11-digit ABN, digits-only normalised — captured ONLY from an ABN column
+  agency?: string; // procuring agency/department (AusTender CN tables)
+  atmId?: string; // Approach-to-Market identifier
+  contractId?: string; // contract-notice id (e.g. CN…)
+  state?: string; // AU state/territory column
   evidence: TableCellEvidence[];
   confidence: number;
   reviewRequired: boolean;
 }
 
-const CURRENCY_RE = /\b(AED|SAR|QAR|BHD|USD|OMR|KWD)\b/;
+// D5: AUD added for Australian award tables — everything else unchanged.
+const CURRENCY_RE = /\b(AED|SAR|QAR|BHD|USD|OMR|KWD|AUD)\b/;
 const AMOUNT_RE = /([\d,]+(?:\.\d+)?)/;
 const ARABIC = /[؀-ۿ]/;
-const CPV = /\b\d{8}(?:-\d)?\b/;
+const CPV = /\b\d{8}(?:-\d)?\b/; // matches CPV and 8-digit UNSPSC codes alike
+const ABN_VALUE = /\b(\d{2}[ .]?\d{3}[ .]?\d{3}[ .]?\d{3})\b/;
 
-// Column-header → semantic role.
-function headerRole(header: string): "company" | "amount" | "lot" | "category" | "status" | "other" {
+// Column-header → semantic role. D5 NOTE: the Australian roles are checked
+// AFTER every pre-existing rule, so no header that previously resolved to a
+// role can change — only headers that previously fell through to "other" can
+// now resolve (frozen Gulf behaviour preserved; "work package" stays "lot").
+function headerRole(header: string): "company" | "amount" | "lot" | "category" | "status" | "abn" | "agency" | "atm_id" | "contract_id" | "state" | "other" {
   const h = header.toLowerCase();
   if (/bidder|winner|contractor|company|supplier|tenderer|name|الشركة|المورد|الفائز/.test(h)) return "company";
   if (/value|amount|price|قيمة|السعر/.test(h)) return "amount";
   if (/lot|package|رقم/.test(h)) return "lot";
   if (/categor|cpv|unspsc|work group|الفئة/.test(h)) return "category";
   if (/status|result|الحالة|النتيجة/.test(h)) return "status";
+  if (/\babn\b/.test(h)) return "abn";
+  if (/agency|department|procuring entity/.test(h)) return "agency";
+  if (/\batm\b|approach to market/.test(h)) return "atm_id";
+  if (/\bcn\b|contract (no|number|id)/.test(h)) return "contract_id";
+  if (/\bstate\b|territory/.test(h)) return "state";
   return "other";
 }
 
@@ -81,6 +97,11 @@ export function extractProcurementRecords(input: TableV3Input): ProcurementTable
   const lotCol = roles.indexOf("lot");
   const catCol = roles.indexOf("category");
   const statusCol = roles.indexOf("status");
+  const abnCol = roles.indexOf("abn");
+  const agencyCol = roles.indexOf("agency");
+  const atmCol = roles.indexOf("atm_id");
+  const cnCol = roles.indexOf("contract_id");
+  const stateCol = roles.indexOf("state");
   const baseType = tableRecordType(input.headers, input.contextText ?? "");
   const out: ProcurementTableRecord[] = [];
 
@@ -108,6 +129,9 @@ export function extractProcurementRecords(input: TableV3Input): ProcurementTable
       if (amt) { amount = Number(amt[1]!.replace(/,/g, "")); currency = row[amountCol]!.match(CURRENCY_RE)?.[1] ?? input.contextText?.match(CURRENCY_RE)?.[1]; evidence.push({ row: ri, col: amountCol, text: row[amountCol]!, header: input.headers[amountCol] }); }
     }
     const categoryCode = catCol >= 0 ? row[catCol]?.match(CPV)?.[0] : undefined;
+    // D5: AU columns — captured only from their own explicitly-headed columns.
+    const abnRaw = abnCol >= 0 ? row[abnCol]?.match(ABN_VALUE)?.[1] : undefined;
+    const abn = abnRaw ? abnRaw.replace(/\D/g, "") : undefined;
     const isArabic = ARABIC.test(effectiveCompany);
 
     out.push({
@@ -122,6 +146,11 @@ export function extractProcurementRecords(input: TableV3Input): ProcurementTable
       categoryCode,
       amount,
       currency,
+      abn,
+      agency: agencyCol >= 0 ? row[agencyCol]?.trim() || undefined : undefined,
+      atmId: atmCol >= 0 ? row[atmCol]?.trim() || undefined : undefined,
+      contractId: cnCol >= 0 ? row[cnCol]?.trim() || undefined : undefined,
+      state: stateCol >= 0 ? row[stateCol]?.trim() || undefined : undefined,
       status: statusText || undefined,
       evidence,
       confidence: recordType === "winner" ? 0.8 : 0.65,

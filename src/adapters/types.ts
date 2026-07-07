@@ -42,6 +42,9 @@ export interface OpportunityRecord {
   status?: string;
   publishedDate?: string; // ISO if parseable, else source string
   closingDate?: string;
+  /** D6: IANA timezone the closing time was published in (e.g. Australia/Sydney
+   *  for AEST/AEDT closings). Never guessed — set only when the source states it. */
+  closingDateTimezone?: string;
   openingDate?: string;
   detailUrl?: string;
   documents: OpportunityDocument[];

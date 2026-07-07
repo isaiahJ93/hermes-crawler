@@ -111,6 +111,7 @@ export function transformAdapterRun(
             deadline: {
               closingDate: record.closingDate,
               openingDate: record.openingDate,
+              ...(record.closingDateTimezone ? { timezone: record.closingDateTimezone } : {}),
               source,
             },
           }

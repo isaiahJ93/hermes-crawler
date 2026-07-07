@@ -62,7 +62,7 @@ export interface OpportunityPackage {
   kind: OpportunityKind;
   registrationOpening?: { opensAt?: string; portalUrl: string; source: SourceRef };
   prequalificationEvent?: { title: string; deadline?: string; source: SourceRef };
-  deadline?: { closingDate: string; openingDate?: string; source: SourceRef };
+  deadline?: { closingDate: string; openingDate?: string; timezone?: string; source: SourceRef };
   geography: { country: string; emirateOrRegion?: string };
   sector?: string;
   workScope?: string;

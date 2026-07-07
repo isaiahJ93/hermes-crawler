@@ -29,7 +29,14 @@ export interface LeadClassification {
 export interface StructuralSignals {
   directCapabilityCount: number;
   buyerEcosystemCount: number; // distinct buyer ecosystems the company touches
+  /** @deprecated Gulf-era name (D4). Still honoured verbatim so every existing
+   *  caller and ratified gold case scores byte-identically. New callers use
+   *  homeMarketOperationsEvidenced. */
   gulfOperationsEvidenced: boolean;
+  /** D4 generalisation: operations evidenced in the MISSION'S OWN home market
+   *  (Gulf missions: the Gulf; Australian missions: Australia). When set it
+   *  takes precedence; when absent the deprecated Gulf field applies. */
+  homeMarketOperationsEvidenced?: boolean;
   evidenceHeavyIndustry: boolean; // sector known for tender/prequal evidence load
   recurringTenderExposure: boolean;
   publicProjectHistoryCount: number;
@@ -91,7 +98,7 @@ export function classifyLead(
     (structural.buyerEcosystemCount >= 2 ? 0.15 : 0) +
     (structural.evidenceHeavyIndustry ? 0.15 : 0) +
     (structural.recurringTenderExposure ? 0.1 : 0) +
-    (structural.gulfOperationsEvidenced ? 0.1 : 0) +
+    ((structural.homeMarketOperationsEvidenced ?? structural.gulfOperationsEvidenced) ? 0.1 : 0) +
     (structural.publicProjectHistoryCount >= 2 ? 0.1 : 0) +
     (structural.fragmentedPublicEvidence ? 0.1 : 0) +
     (structural.buyerRegistrationComplexity ? 0.05 : 0);
