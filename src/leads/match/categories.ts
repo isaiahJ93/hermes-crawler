@@ -50,8 +50,30 @@ export interface CategoryMatch {
 // become available; keys are `<source>:<code>` (normalised lowercase).
 export const SOURCE_CATEGORY_MAPPINGS: Record<string, string> = {
   // Example shape (activates the exact_structured_code tier when a source
-  // supplies codes — none of today's sources do):
+  // supplies codes — none of the Gulf sources do):
   // "abudhabi_adgpg:facilities management": "cap-tax.industrial_maintenance",
+
+  // ── AusTender UNSPSC activation (AU overlay, Phase C) ──────────────────────
+  // AusTender publishes a UNSPSC code on every notice. Curated high-value
+  // segment/family codes for Vaultry's ICP; unmapped codes fall through to the
+  // curated_taxonomy tier exactly as before (never a forced match). Keys are
+  // `<sourceId>:<code>` — the src.au.* namespace cannot collide with Gulf keys.
+  "src.au.austender_atm:72000000": "cap-tax.civil_works", // Building & construction & maintenance services
+  "src.au.austender_atm:72141000": "cap-tax.civil_works", // Heavy construction services
+  "src.au.austender_atm:72101500": "cap-tax.industrial_maintenance", // Building maintenance services
+  "src.au.austender_atm:81101500": "cap-tax.civil_works", // Civil engineering
+  "src.au.austender_atm:83101500": "cap-tax.water", // Water & sewer utilities
+  "src.au.austender_atm:83101800": "cap-tax.power", // Electric utilities
+  "src.au.austender_atm:77000000": "cap-tax.environmental", // Environmental services
+  "src.au.austender_atm:46191600": "cap-tax.fire_systems", // Fire protection
+  "src.au.austender_atm:39120000": "cap-tax.electrical", // Electrical equipment/components
+  "src.au.austender_atm:43230000": "cap-tax.systems_integration", // Software
+  "src.au.austender_cn:72000000": "cap-tax.civil_works",
+  "src.au.austender_cn:72141000": "cap-tax.civil_works",
+  "src.au.austender_cn:81101500": "cap-tax.civil_works",
+  "src.au.austender_cn:83101500": "cap-tax.water",
+  "src.au.austender_cn:83101800": "cap-tax.power",
+  "src.au.austender_cn:77000000": "cap-tax.environmental",
 };
 
 // Negative (disqualifying) pairings: a tender whose text clearly belongs to

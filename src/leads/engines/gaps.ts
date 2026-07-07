@@ -16,7 +16,25 @@ export type GapAspect =
   | "local_content_positioning"
   | "capability_statement"
   | "buyer_client_evidence"
-  | "evidence_freshness";
+  | "evidence_freshness"
+  // ── Australian evidence aspects (overlay; produced ONLY by src/leads/au/gaps.ts) ──
+  | "abn_acn_registration"
+  | "asic_registration"
+  | "licences"
+  | "insurances"
+  | "whs_management"
+  | "management_systems"
+  | "modern_slavery"
+  | "aip_local_content"
+  | "construction_accreditation"
+  | "rail_industry_access"
+  | "financial_capacity"
+  | "safety_performance"
+  | "environmental_performance"
+  | "social_procurement"
+  | "cyber_data_sovereignty"
+  | "defence_security"
+  | "indigenous_procurement_status";
 
 export interface EvidenceGapSignal {
   aspect: GapAspect;

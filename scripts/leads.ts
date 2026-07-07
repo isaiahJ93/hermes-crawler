@@ -37,7 +37,10 @@ async function main(): Promise<number> {
   if (group === "sources") {
     if (cmd === "list") {
       await syncSeed();
-      for (const s of await listSources()) {
+      // B1: optional slice filter — `sources list --jurisdiction australia`.
+      const jIdx = rest.indexOf("--jurisdiction");
+      const jur = jIdx >= 0 ? (rest[jIdx + 1] as "gulf" | "australia") : undefined;
+      for (const s of await listSources(jur)) {
         console.log(
           `${s.enabled ? "●" : "○"} ${s.sourceId.padEnd(42)} ${s.sourceType.padEnd(20)} ${s.authority.padEnd(20)} ${s.accessMethod}${s.loginRequired ? " [login]" : ""}`,
         );
@@ -87,10 +90,15 @@ async function main(): Promise<number> {
 
   if (group === "mission") {
     if (cmd === "create") {
-      const [missionId, objective, depth] = [rest[0]!, rest[1]!, rest[2] as never];
+      const [missionId, objective] = [rest[0]!, rest[1]!];
+      const depth = (rest[2] && !rest[2].startsWith("--") ? rest[2] : "standard") as never;
+      // D2: `mission create <id> "<objective>" [depth] [--jurisdiction australia]`
+      // compiles FAIL-CLOSED against that jurisdiction's registry slice.
+      const jIdx = rest.indexOf("--jurisdiction");
+      const jurisdiction = jIdx >= 0 ? (rest[jIdx + 1] as "gulf" | "australia") : undefined;
       await syncSeed();
       const sources = await listSources();
-      const plan = compileResearchPlan({ missionId, objective, depth: depth ?? "standard" }, sources);
+      const plan = compileResearchPlan({ missionId, objective, depth, ...(jurisdiction ? { jurisdiction } : {}) }, sources);
       await createMission(plan);
       const m = evaluatePlan(plan);
       console.log(`mission ${missionId} created: ${plan.tasks.length} tasks, ${plan.sourceClasses.length} source classes, modes=[${plan.selectedModes.map((x) => x.mode).join(", ")}]`);

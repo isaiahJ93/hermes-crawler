@@ -10,13 +10,18 @@ export interface CompanyKeys {
   legalName?: string;
   tradingNames?: string[];
   registrationNumber?: string;
+  /** Australian Business Number — 11 digits, check-digit validated at the AU
+   *  overlay boundary (src/leads/au/entities.ts). Registration-grade strong key. */
+  abn?: string;
+  /** Australian Company Number — 9 digits. Registration-grade strong key. */
+  acn?: string;
   phones?: string[];
   linkedinCompanyUrl?: string;
 }
 
 const normName = (s: string | undefined): string =>
   (s ?? "").toLowerCase()
-    .replace(/\b(ltd|limited|llc|l\.l\.c\.|inc|incorporated|plc|corp|corporation|co|company|group|holdings|llp|gmbh|s\.a\.|pte)\b\.?/g, " ")
+    .replace(/\b(ltd|limited|llc|l\.l\.c\.|inc|incorporated|plc|corp|corporation|co|company|group|holdings|llp|gmbh|s\.a\.|pte|pty|proprietary)\b\.?/g, " ")
     .replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
 const rootDomain = (d: string | undefined): string => (d ?? "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0] ?? "";
 // Match on the subscriber portion (last 8 digits) so international vs national
@@ -30,6 +35,9 @@ interface MatchResult { match: boolean; key?: string; rationale?: string; }
 /** Do two company records refer to the same entity? STRONG keys only. */
 export function sameCompany(a: CompanyKeys, b: CompanyKeys): MatchResult {
   if (a.domain && b.domain && rootDomain(a.domain) && rootDomain(a.domain) === rootDomain(b.domain)) return { match: true, key: "domain", rationale: `same domain ${rootDomain(a.domain)}` };
+  // ABN/ACN are registration-grade strong keys (AU overlay; absent on Gulf records).
+  if (a.abn && b.abn && a.abn.replace(/\D/g, "") === b.abn.replace(/\D/g, "")) return { match: true, key: "abn", rationale: `same ABN ${a.abn.replace(/\D/g, "")}` };
+  if (a.acn && b.acn && a.acn.replace(/\D/g, "") === b.acn.replace(/\D/g, "")) return { match: true, key: "acn", rationale: `same ACN ${a.acn.replace(/\D/g, "")}` };
   if (a.registrationNumber && b.registrationNumber && a.registrationNumber.replace(/\W/g, "") === b.registrationNumber.replace(/\W/g, "")) return { match: true, key: "registration", rationale: "same registration number" };
   if (a.linkedinCompanyUrl && b.linkedinCompanyUrl && normLinkedin(a.linkedinCompanyUrl) === normLinkedin(b.linkedinCompanyUrl)) return { match: true, key: "linkedin", rationale: "same LinkedIn company URL" };
   // Exact normalized legal/trading name is a strong key ONLY when corroborated by a

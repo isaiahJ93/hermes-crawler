@@ -14,7 +14,9 @@ export type MaterialChangeType =
   | "registration_opening" | "prequalification_opening" | "framework_renewal"
   | "procurement_plan_change" | "company_expansion" | "office_opening"
   | "capability_change" | "leadership_change" | "certification_change"
-  | "new_public_contact_path";
+  | "new_public_contact_path"
+  // Australian overlay change types (additive; emitted only by AU monitoring profiles):
+  | "panel_update" | "supplier_list_change" | "scheme_change" | "policy_update";
 
 export interface MonitorEligibility {
   stableIdentity: boolean;

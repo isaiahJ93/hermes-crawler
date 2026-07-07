@@ -11,12 +11,17 @@ import type { SourceRef } from "../../contracts/types";
 export type ProjectPredicate =
   | "OWNS" | "DEVELOPS" | "DESIGNS" | "MANAGES" | "AWARDED_MAIN_CONTRACT_FOR"
   | "EPC_FOR" | "APPOINTED_TO" | "SUBCONTRACTOR_FOR" | "SUPPLIES"
-  | "JOINT_VENTURE_PARTNER_ON" | "WON_LOT" | "BID_FOR" | "PREQUALIFIED_FOR";
+  | "JOINT_VENTURE_PARTNER_ON" | "WON_LOT" | "BID_FOR" | "PREQUALIFIED_FOR"
+  // Australian overlay predicates (produced ONLY by src/leads/au/relationships.ts;
+  // none of these is an award — the AU confusion bars hold by type):
+  | "PANEL_MEMBER_OF" | "PREFERRED_TENDERER_FOR" | "REGISTERED_ON_SCHEME";
 
 export type CommercialRole =
   | "winner" | "bidder" | "shortlisted_bidder" | "prequalified_party" | "consultant"
   | "project_manager" | "developer" | "epc" | "main_contractor" | "subcontractor"
-  | "supplier" | "operator" | "financier" | "regulator";
+  | "supplier" | "operator" | "financier" | "regulator"
+  // Australian overlay roles (never award-grade):
+  | "panel_member" | "preferred_tenderer" | "scheme_registrant";
 
 export interface RelationshipEdge {
   subjectEntityId: string;
